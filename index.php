@@ -94,7 +94,7 @@ if (!$user) {
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Sara Learning App</title>
 <meta name="description" content="Free English and Bengali early-learning books with Apple Pencil practice.">
-<meta name="theme-color" content="#6d28d9">
+<meta name="theme-color" content="#f2f2f7">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icons/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -102,7 +102,7 @@ if (!$user) {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Sara Learn">
-<link rel="stylesheet" href="assets/app.css?v=40">
+<link rel="stylesheet" href="assets/app.css?v=41">
 </head>
 <body>
 <div id="app" data-csrf="<?= htmlspecialchars($csrf) ?>"
@@ -111,16 +111,16 @@ if (!$user) {
      data-user-email="<?= htmlspecialchars($user['email']) ?>"
      data-is-admin="<?= (int)($user['is_admin'] ?? 0) ?>">
   <header id="topbar">
-    <button id="btn-home" class="tbtn" title="Books / বই" aria-label="Books">🏠</button>
+    <button id="btn-home" class="rb" title="Books / বই" aria-label="Books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>
     <div id="title-wrap"><div id="app-title">Sara Learning App</div><div id="app-subtitle" class="bn">সারা লার্নিং অ্যাপ</div></div>
     <div id="save-state" title="Saving state"></div>
-    <button id="btn-refresh" class="tbtn" title="Refresh / রিফ্রেশ" aria-label="Refresh from server">↻</button>
-    <button id="btn-parents" class="tbtn" title="Parents / অভিভাবক" aria-label="Parents and account">⚙️</button>
+    <button id="btn-refresh" class="rb" title="Refresh / রিফ্রেশ" aria-label="Refresh from server"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg></button>
+    <button id="btn-parents" class="rb" title="Parents / অভিভাবক" aria-label="Parents and account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg></button>
   </header>
 
   <section id="view-shelf" class="view">
     <div class="shelf-head">
-      <h2 class="shelf-h">Choose a book <span class="bn">/ বই বেছে নাও</span> 📚</h2>
+      <h2 class="shelf-h">Choose a book <span class="bn">/ বই বেছে নাও</span></h2>
       <div id="shelf-user" class="shelf-user"></div>
     </div>
     <div id="shelf"></div>
@@ -128,43 +128,39 @@ if (!$user) {
 
   <section id="view-grid" class="view hidden">
     <div class="grid-head">
-      <button id="btn-grid-back" class="pill">⬅ Books বই</button>
+      <button id="btn-grid-back" class="pill">‹ Books বই</button>
       <h2 id="grid-title"></h2>
-      <button id="btn-resume" class="pill primary">▶ Continue চালিয়ে যাও</button>
+      <button id="btn-resume" class="pill primary">Continue চালিয়ে যাও</button>
     </div>
     <div id="page-grid"></div>
   </section>
 
   <section id="view-page" class="view hidden">
+    <div id="ptop">
+      <button id="btn-pages" class="rb" aria-label="All pages / সব পাতা"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="btn-say" class="rb hidden" aria-label="Listen / শোনো"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg></button>
+      <div id="ptitle"><b id="page-title"></b><span id="page-label"></span></div>
+      <button id="btn-prev" class="rb" aria-label="Previous page / আগের পাতা"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="btn-next" class="rb" aria-label="Next page / পরের পাতা"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
     <div id="stage">
-      <button id="btn-prev" class="nav-arrow" aria-label="Previous page">◀</button>
       <div id="page-viewport">
         <div id="page-wrap">
           <img id="page-img" alt="Book page" draggable="false">
           <canvas id="draw"></canvas>
         </div>
-        <button id="btn-say" class="hidden" aria-label="Listen / শোনো"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg>শোনো</button>
-        <div id="page-chip"><span id="page-label"></span><span id="pencil-note"></span></div>
+        <div id="hint" role="status"></div>
+        <button id="btn-exitmax" class="rb" aria-label="Leave full screen / ছোট করো"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
       </div>
-      <button id="btn-next" class="nav-arrow" aria-label="Next page">▶</button>
     </div>
     <div id="dock">
-      <div id="colors" class="dock-row colors-row" aria-label="Colours"></div>
-      <div class="dock-row tools-row">
-        <button id="btn-pages" class="tool" title="All pages"><span class="tic">▦</span><span class="tlabel">Pages</span></button>
-        <div id="sizes" class="sizes" aria-label="Brush size"></div>
-        <button id="tool-pen" class="tool sel" title="Pencil"><span class="tic">✏️</span><span class="tlabel">Pencil</span></button>
-        <button id="tool-marker" class="tool" title="Marker"><span class="tic">🖍️</span><span class="tlabel">Marker</span></button>
-        <button id="tool-eraser" class="tool" title="Eraser"><span class="tic">🧽</span><span class="tlabel">Eraser</span></button>
-        <button id="btn-undo" class="tool" title="Undo"><span class="tic">↩️</span><span class="tlabel">Undo</span></button>
-        <button id="btn-redo" class="tool" title="Redo"><span class="tic">↪️</span><span class="tlabel">Redo</span></button>
-        <button id="btn-clear" class="tool" title="Clear page"><span class="tic">🗑️</span><span class="tlabel">Clear</span></button>
-        <button id="btn-zoom" class="tool" title="Zoom"><span class="tic">🔍</span><span class="tlabel" id="zoom-label">Fit</span></button>
-        <button id="btn-max" class="tool" title="Full screen"><span class="tic">⛶</span><span class="tlabel">Full</span></button>
-        <button id="btn-photo" class="tool" title="Save photo"><span class="tic">📸</span><span class="tlabel">Photo</span></button>
-        <button id="btn-sound" class="tool" title="Writing sound"><span class="tic">🔊</span><span class="tlabel">Sound</span></button>
-        <button id="btn-star" class="tool star" title="Done star"><span class="tic">⭐</span><span class="tlabel">Done</span></button>
-      </div>
+      <div id="pens" class="cardrow" role="group" aria-label="Tool"><button id="tool-pen" class="tool sel" title="Pencil / পেন্সিল" aria-label="Pencil / পেন্সিল"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.200-4.500L16 4.700l3.300 3.300L8.500 18.800zM13.800 6.900l3.300 3.300"/></svg></button><button id="tool-marker" class="tool" title="Marker / মার্কার" aria-label="Marker / মার্কার"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14l-3 3v3h5l2-2M9 14l7.500-9.500 4 3.500L13 18z"/></svg></button><button id="tool-eraser" class="tool" title="Eraser / মোছো" aria-label="Eraser / মোছো"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19l-5-5a2 2 0 0 1 0-3l7-7a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-7 7zM8 8l8 8M9 19h11"/></svg></button></div>
+      <div id="colors" class="cardrow" role="group" aria-label="Colours / রং"></div>
+      <div id="sizes" class="cardrow" role="group" aria-label="Brush size / তুলির মাপ"></div>
+      <div id="hist" class="cardrow"><button id="btn-undo" class="tool" title="Undo / ফেরাও" aria-label="Undo / ফেরাও"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="btn-redo" class="tool" title="Redo / আবার" aria-label="Redo / আবার"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5l4 4-4 4M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
+      <button id="btn-star" class="tool star" title="Done / হয়েছে" aria-label="Done / হয়েছে"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.900 6.300.700-4.700 4.300 1.300 6.300L12 17l-5.600 3.200 1.300-6.300L3 9.600l6.300-.700z"/></svg><span class="tl">হয়েছে</span></button>
+      <button id="btn-more" class="tool" aria-label="More / আরও" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+      <div id="more" class="cardrow"><button id="btn-zoom" class="tool" title="Zoom / বড় করো" aria-label="Zoom / বড় করো"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 15.500L21 21M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM10 7v6M7 10h6"/></svg><span class="tl" id="zoom-label">বড় করো</span></button><button id="btn-max" class="tool" title="Full screen / পুরো পর্দা" aria-label="Full screen / পুরো পর্দা"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span class="tl">পুরো পর্দা</span></button><button id="btn-photo" class="tool" title="Save photo / ছবি রাখো" aria-label="Save photo / ছবি রাখো"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM15.500 13a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0z"/></svg><span class="tl">ছবি রাখো</span></button><button id="btn-sound" class="tool" title="Sound on or off / শব্দ" aria-label="Sound on or off / শব্দ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg><span class="tl">শব্দ</span></button><button id="btn-clear" class="tool" title="Clear page / সব মোছো" aria-label="Clear page / সব মোছো"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="tl">সব মোছো</span></button></div>
     </div>
   </section>
   <section id="view-draw" class="view hidden">
@@ -185,7 +181,7 @@ if (!$user) {
   </div>
 </div>
 <script src="assets/say.js?v=3"></script>
-<script src="assets/app.js?v=40"></script>
+<script src="assets/app.js?v=41"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

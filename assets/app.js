@@ -100,19 +100,19 @@ window.addEventListener('pageshow', e => { if (e.persisted) refreshCatalog('page
 
 function show(view) {
   if (view !== 'page') say.stop();
-  currentView = view;
+  currentView = view; document.body.classList.toggle('on-page', view === 'page'); $('#dock').classList.remove('open');
   ['shelf','grid','page','draw'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== view));
 }
 function renderShelf() {
   const shelf = $('#shelf'); shelf.innerHTML = '';
-  $('#shelf-user').textContent = userName ? `👋 ${userName}` : '';
+  $('#shelf-user').textContent = userName ? userName : '';
   [['practice-blank','Practice Blank','অনুশীলন খালি পৃষ্ঠা','📄','#f59e0b'],['practice-fourline','Practice 4-Line English','চার লাইন ইংরেজি খাতা','✏️','#2563eb'],['practice-bengali','Practice Bengali Line','বাংলা লাইন খাতা','ব','#16a34a']].forEach(([id,title,bn,icon,c])=>{
     const card=document.createElement('button'); card.className='book-card'; card.style.setProperty('--c',c);
-    card.innerHTML=`<div style="font-size:64px;padding:28px">${icon}</div><h3>${title}</h3><div class="bn">${bn}</div><div class="book-meta"><span>10 pages পৃষ্ঠা</span><span>Memory ✓</span></div>`;
+    card.innerHTML=`<div class="cover">${icon}</div><h3>${title}</h3><div class="bn">${bn}</div><div class="book-meta"><span>10 pages পৃষ্ঠা</span><span>Memory ✓</span></div>`;
     card.onclick=()=>openGrid(id); shelf.appendChild(card);
   });
   const dc=document.createElement('button'); dc.className='book-card'; dc.style.setProperty('--c','#ec4899');
-  dc.innerHTML=`<div style="font-size:64px;padding:28px">🎨</div><h3>Drawing Colouring</h3><div class="bn">ছবি রঙ করো</div><div class="book-meta"><span>97 images</span><span>Basic · Medium · Advanced</span></div>`;
+  dc.innerHTML=`<div class="cover">🎨</div><h3>Drawing Colouring</h3><div class="bn">ছবি রঙ করো</div><div class="book-meta"><span>97 images</span><span>Basic · Medium · Advanced</span></div>`;
   dc.onclick=()=>{location.href='colour/';}; shelf.appendChild(dc);
   books.forEach(b => {
     const st = state.books[b.id] || {lastPage:1, stars:[], drawn:[]};
@@ -148,7 +148,7 @@ function openGrid(id, keepScroll) {
   const b = bookMeta(id); if (!b) { renderShelf(); return; }
   const st = state.books[id] || {lastPage:1, stars:[], drawn:[]};
   $('#grid-title').innerHTML = `${esc(b.title)} <span class="bn">/ ${esc(b.bn)}</span>`;
-  $('#btn-resume').textContent = `▶ Page ${st.lastPage} চালিয়ে যাও`;
+  $('#btn-resume').textContent = `পৃষ্ঠা ${st.lastPage} থেকে চালিয়ে যাও`;
   $('#btn-resume').onclick = () => openPage(id, st.lastPage || 1);
   const grid = $('#page-grid'); grid.innerHTML = '';
   for (let p = 1; p <= b.pages; p++) {
@@ -184,18 +184,29 @@ function openGrid(id, keepScroll) {
 
 /* ---------- Drawing page ---------- */
 const canvas = $('#draw'), ctx = canvas.getContext('2d');
+let autoZoom = false, base = {w:1, h:1, vw:1, vh:1};
+const clampPan = () => { const x = Math.max(0, (base.w*zoom - base.vw)/2), y = Math.max(0, (base.h*zoom - base.vh)/2);
+  pan.x = Math.max(-x, Math.min(x, pan.x)); pan.y = Math.max(-y, Math.min(y, pan.y)); };
+const widthZoom = () => Math.min(3, base.vw / base.w);
+function placePage() { clampPan();
+  $('#page-wrap').style.transform = `translate(-50%,-50%) translate(${pan.x}px,${pan.y}px) scale(${zoom})`;
+  $('#btn-zoom').classList.toggle('sel', zoom > 1.01); }
 function layoutPage() {
   const vp = $('#page-viewport'), wrap = $('#page-wrap');
   const vw = vp.clientWidth, vh = vp.clientHeight;
   if (!vw || !vh) return;
-  let w = Math.min(vw, vh / pageAspect), h = w * pageAspect;
+  const w = Math.min(vw, vh / pageAspect), h = w * pageAspect;
+  base = {w, h, vw, vh};
+  if (autoZoom && vh < 420 && vw > vh) { zoom = widthZoom(); pan = {x:0, y:1e6}; hint('দুই আঙুলে পাতা সরাও'); } // phone held sideways
+  autoZoom = false;
   wrap.style.width = w + 'px'; wrap.style.height = h + 'px';
-  wrap.style.transform = `translate(-50%,-50%) translate(${pan.x}px,${pan.y}px) scale(${zoom})`;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+  placePage();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), k = Math.min(dpr * zoom, Math.sqrt(4e6 / (w * h))); // sharp when zoomed, within memory
+  const cw = Math.round(w * k), ch = Math.round(h * k);
   if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
   redraw();
 }
+let hintT; function hint(t) { const h = $('#hint'); h.textContent = t; h.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('on'), 2200); }
 function drawStroke(s, from = 1) {
   const W = canvas.width, H = canvas.height;
   ctx.save();
@@ -262,12 +273,10 @@ async function syncSave() {
 async function openPage(id, page) {
   flushSave();
   const seq = ++openSeq;
-  curBook = id; curPage = page; zoom = 1; pan = {x:0,y:0};
-  $('#zoom-label').textContent = 'Fit';
+  curBook = id; curPage = page; zoom = 1; pan = {x:0,y:0}; autoZoom = true;
   const b = bookMeta(id); if (!b) { renderShelf(); return; }
-  $('#app-title').textContent = b.title;
-  $('#app-subtitle').textContent = b.bn;
-  $('#page-label').textContent = `Page ${page} / ${b.pages} · পৃষ্ঠা ${page}`;
+  $('#page-title').textContent = b.title;
+  $('#page-label').textContent = `পৃষ্ঠা ${page} / ${b.pages}`;
   $('#btn-prev').disabled = page <= 1;
   $('#btn-next').disabled = page >= b.pages;
   show('page');
@@ -305,7 +314,41 @@ async function openPage(id, page) {
 function updateStar() { $('#btn-star').classList.toggle('on', starOn); }
 
 /* Pointer drawing: Apple Pencil (pen) with pressure, finger, mouse. */
-let drawing = null, panning = null, swipeStart = null;
+let drawing = null, pinch = null;
+/* Two fingers move and zoom the page; the dot made by the first finger is taken back. */
+const fingers = new Map(), vpEl = $('#page-viewport');
+const spread = () => { const [a, b] = [...fingers.values()]; return {d: Math.hypot(a.x-b.x, a.y-b.y) || 1, x: (a.x+b.x)/2, y: (a.y+b.y)/2}; };
+vpEl.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  fingers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (fingers.size !== 2 || (drawing && !fingers.has(drawing.id))) return; // a pencil is writing: ignore the hand
+  if (drawing) { strokes = undoStack.pop() || []; drawing = null; redraw(); }
+  pinch = {...spread(), zoom, pan: {...pan}, t: Date.now(), moved: false};
+}, true);
+window.addEventListener('pointermove', e => {
+  if (!fingers.has(e.pointerId)) return;
+  fingers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (!pinch || fingers.size < 2) return;
+  const n = spread(); if (Math.abs(n.d - pinch.d) > 12 || Math.hypot(n.x - pinch.x, n.y - pinch.y) > 12) pinch.moved = true; if (!pinch.moved) return;
+  const r = vpEl.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+  zoom = Math.max(1, Math.min(4, pinch.zoom * n.d / pinch.d)); const q = zoom / pinch.zoom; // keep the point under the fingers
+  pan = {x: n.x - cx - (pinch.x - cx - pinch.pan.x) * q, y: n.y - cy - (pinch.y - cy - pinch.pan.y) * q};
+  placePage();
+});
+['pointerup','pointercancel'].forEach(t => window.addEventListener(t, e => {
+  if (!fingers.delete(e.pointerId) || !pinch) return;
+  if (!fingers.size) { const tap = !pinch.moved && Date.now() - pinch.t < 350; pinch = null; if (tap) $('#btn-undo').click(); else layoutPage(); } // a quick two-finger tap is undo
+}));
+vpEl.addEventListener('wheel', e => { // desktop: scroll moves, Ctrl or pinch on a touchpad zooms
+  e.preventDefault();
+  if (e.ctrlKey) zoom = Math.max(1, Math.min(4, zoom * Math.exp(-e.deltaY / 200))); else { pan.x -= e.deltaX; pan.y -= e.deltaY; }
+  placePage(); clearTimeout(vpEl._t); vpEl._t = setTimeout(layoutPage, 150);
+}, {passive:false});
+document.addEventListener('keydown', e => {
+  if (currentView !== 'page' || !$('#modal-backdrop').classList.contains('hidden')) return;
+  if (e.key === 'ArrowRight') $('#btn-next').click(); else if (e.key === 'ArrowLeft') $('#btn-prev').click();
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); $(e.shiftKey ? '#btn-redo' : '#btn-undo').click(); }
+});
 function toPage(e) {
   const r = canvas.getBoundingClientRect();
   return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height,
@@ -314,8 +357,8 @@ function toPage(e) {
 canvas.addEventListener('pointerdown', e => {
   e.preventDefault();
   const isPen = e.pointerType === 'pen';
-  if (isPen) { panning = null; swipeStart = null; }
-  if (!isPen && pencilOnly) return; // palm/thumb fully ignored, no swipe/pan steal
+  if (!isPen && pencilOnly) { hint('শুধু পেন্সিল চালু আছে (⚙ থেকে বদলানো যায়)'); return; } // palm/thumb fully ignored
+  if (pinch) return;
   if (drawing) return;
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   undoStack.push(strokes.slice()); if (undoStack.length > 60) undoStack.shift();
@@ -325,10 +368,6 @@ canvas.addEventListener('pointerdown', e => {
   drawStroke(drawing.stroke);
 });
 canvas.addEventListener('pointermove', e => {
-  if (panning && e.pointerId === panning.id) {
-    pan = {x: panning.pan.x + (e.clientX - panning.x), y: panning.pan.y + (e.clientY - panning.y)};
-    layoutPage(); return;
-  }
   if (!drawing || e.pointerId !== drawing.id) return;
   e.preventDefault();
   let events = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
@@ -341,17 +380,6 @@ canvas.addEventListener('pointermove', e => {
   if (s.points.length > n0) drawStroke(s, n0);
 });
 function endPointer(e) {
-  if (panning && e.pointerId === panning.id) { panning = null; return; }
-  if (swipeStart && e.pointerId === swipeStart.id) {
-    const dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
-    swipeStart = null;
-    const b = bookMeta(curBook);
-    if (b && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-      if (dx < 0 && curPage < b.pages) openPage(curBook, curPage + 1);
-      if (dx > 0 && curPage > 1) openPage(curBook, curPage - 1);
-    }
-    return;
-  }
   if (drawing && e.pointerId === drawing.id) { drawing = null; queueSave(); }
 }
 canvas.addEventListener('pointerup', endPointer);
@@ -374,7 +402,7 @@ function buildToolbar() {
     const b = document.createElement('button');
     b.className = 'size-btn' + (i === sizeIdx ? ' sel' : '');
     b.setAttribute('aria-label', 'Brush size ' + (i + 1));
-    const d = 7 + i * 8;
+    const d = 6 + i * 6;
     b.innerHTML = `<i style="width:${d}px;height:${d}px"></i>`;
     b.onclick = () => { sizeIdx = i;
       sizes.querySelectorAll('.size-btn').forEach((x, j) => x.classList.toggle('sel', j === i)); };
@@ -412,17 +440,18 @@ $('#btn-star').onclick = async () => {
   catch(e) { setSave('Offline — saved on iPad'); }
 };
 $('#btn-zoom').onclick = () => {
-  zoom = zoom === 1 ? 1.5 : zoom === 1.5 ? 2 : 1;
-  if (zoom === 1) pan = {x:0,y:0};
-  $('#zoom-label').textContent = zoom === 1 ? 'Fit' : Math.round(zoom*100) + '%';
+  if (zoom > 1.01) { zoom = 1; pan = {x:0,y:0}; } else { zoom = Math.max(1.6, widthZoom()); pan = {x:0, y:1e6}; hint('দুই আঙুলে পাতা সরাও'); }
   layoutPage();
 };
+$('#btn-more').onclick = () => { const o = $('#dock').classList.toggle('open'); $('#btn-more').setAttribute('aria-expanded', o); };
+$('#more').addEventListener('click', () => $('#dock').classList.remove('open'));
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#more,#btn-more')) $('#dock').classList.remove('open'); });
 $('#btn-prev').onclick = () => { if (curPage > 1) openPage(curBook, curPage - 1); };
 $('#btn-next').onclick = () => { const b = bookMeta(curBook); if (b && curPage < b.pages) openPage(curBook, curPage + 1); };
 $('#btn-pages').onclick = () => openGrid(curBook);
 $('#btn-home').onclick = async () => { flushSave(); renderShelf(); refreshCatalog('shelf'); };
 $('#btn-grid-back').onclick = async () => { flushSave(); renderShelf(); refreshCatalog('shelf'); };
-window.addEventListener('resize', () => { if (currentView === 'page') layoutPage(); });
+window.addEventListener('resize', () => { if (currentView === 'page') { zoom = 1; pan = {x:0,y:0}; autoZoom = true; layoutPage(); } });
 
 /* Modal + parents / account */
 function openModal(html) { $('#modal-body').innerHTML = html; $('#modal-backdrop').classList.remove('hidden'); }
@@ -435,13 +464,10 @@ function confirmModal(title, text, yesLabel, onYes) {
   $('#m-no').onclick = closeModal;
   $('#m-yes').onclick = () => { closeModal(); onYes(); };
 }
-function pencilNote() {
-  $('#pencil-note').textContent = pencilOnly
-    ? '✏️ Pencil only · শুধু পেন্সিল' : '✏️ Pencil + finger · পেন্সিল ও আঙুল';
-}
+function pencilNote() {} // the page itself tells a finger when only the pencil is on
 $('#btn-parents').onclick = () => {
   const b = curBook ? bookMeta(curBook) : null;
-  openModal(`<h2>Parents <span class="bn">/ অভিভাবক</span> ⚙️</h2>
+  openModal(`<h2>Parents <span class="bn">/ অভিভাবক</span></h2>
     <div class="account-chip">
       <div class="aname">👋 ${esc(userName || 'Family')}</div>
       <div class="aemail">${esc(userEmail || 'Old family password login')}</div>
@@ -467,7 +493,7 @@ $('#btn-parents').onclick = () => {
       <li><b>Add to Home Screen:</b> in Safari tap Share ⬆️ → <b>Add to Home Screen</b>. It gets its own app icon.</li>
       <li><b>Guided Access:</b> iPad Settings → Accessibility → Guided Access ON, then triple-click the side button inside the app so the child cannot tap out. Triple-click + passcode to exit.</li>
       <li>Writing saves automatically on every page, separately for each user. ⭐ means the page is done.</li>
-      <li>Zoom with the 🔍 button, then drag with a finger to move the page.</li>
+      <li>Zoom with the magnifier button or two fingers. Two fingers also move the page.</li>
       <li class="bn">প্রতিটি পৃষ্ঠায় লেখা নিজে থেকে সেভ হয়। শেষ হলে ⭐ চাপুন।</li>
     </ul>
     <div class="modal-actions"><button id="m-close" class="primary">Close বন্ধ করুন</button></div>`);
@@ -598,7 +624,7 @@ $('#btn-parents').onclick = () => {
 /* Refresh icon: clear cache, fetch fresh from server */
 const refreshBtn = document.getElementById('btn-refresh');
 if (refreshBtn) refreshBtn.onclick = async () => {
-  refreshBtn.textContent = '…'; setSave('Refreshing…');
+  refreshBtn.classList.add('spin'); setSave('Refreshing…');
   try { // keep downloaded page images: they carry their own version
     if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.filter(k => !k.startsWith('sara-pages')).map(k => caches.delete(k))); }
     if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.update())); }
@@ -606,7 +632,7 @@ if (refreshBtn) refreshBtn.onclick = async () => {
   catalogEtag = null; catalogSig = '';
   await refreshCatalog('manual');
   if (curBook && currentView === 'page') openPage(curBook, curPage);
-  refreshBtn.textContent = '↻'; setSave('Fresh ✓');
+  refreshBtn.classList.remove('spin'); setSave('Fresh ✓');
 };
 
 function practiceBg(id){
@@ -650,7 +676,7 @@ canvas.addEventListener('pointermove',e=>{ if(!drawing||e.pointerId!==drawing.id
 canvas.addEventListener('pointerdown',e=>{ lastSoundPos={x:e.clientX,y:e.clientY}; });
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,stopSound));
 const soundBtn=document.getElementById('btn-sound');
-function soundLabel(){ if(soundBtn) soundBtn.querySelector('.tic').textContent=soundOn?'🔊':'🔇'; }
+function soundLabel(){ if(soundBtn) { soundBtn.classList.toggle('off',!soundOn); soundBtn.setAttribute('aria-pressed',soundOn); } }
 if(soundBtn) soundBtn.onclick=()=>{ soundOn=!soundOn; localStorage.setItem('sara:sound',soundOn?'1':'0'); soundLabel(); if(!soundOn){ stopSound(); say.stop(); } };
 soundLabel();
 
@@ -688,13 +714,6 @@ if(photoBtn) photoBtn.onclick=async ()=>{
     setSave('Long-press photo → Save 📸');
   },'image/png');
 };
-canvas.addEventListener('touchend',e=>{
-  if(e.touches.length===0 && Date.now()-tapTime<350){
-    if(tapTouches===2) document.getElementById('btn-undo').click();
-    if(tapTouches===3) document.getElementById('btn-redo').click();
-    tapTouches=0;
-  }
-},{passive:true});
 /* Daily star reward */
 (function(){
   const today=new Date().toDateString(); const key='sara:daily:'+today;
@@ -732,7 +751,7 @@ function openRadial(cx,cy){
   document.body.appendChild(radialEl);
 }
 document.addEventListener('pointerdown',e=>{
-  if(currentView!=='page' || e.target.closest('button,#dock,#topbar')) return;
+  if(currentView!=='page' || e.target.closest('button,#dock,#topbar,#ptop')) return;
   if(pencilOnly && e.pointerType!=='pen') return; // pencil mode: only pen hold opens menu, hand never
   if(!pencilOnly && e.pointerType==='pen') return; // finger mode: pen writing never opens menu
   clearTimeout(radialTimer);
@@ -822,13 +841,11 @@ function saveDraw(){ localStorage.setItem(`sara:draw:${drawLevel}:${drawIdx}`,JS
   document.getElementById('draw-back').onclick=()=>{ refreshCatalog('shelf'); renderShelf(); };
 })();
 /* Maximize practice full screen */
-const maxBtn=document.getElementById('btn-max');
-if(maxBtn) maxBtn.onclick=async ()=>{
-  document.body.classList.toggle('max');
-  try{ if(document.body.classList.contains('max') && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
-       else if(document.exitFullscreen) await document.exitFullscreen(); }catch(e){}
-  setTimeout(layoutPage,300);
-};
+/* Full screen: only the page. The round button (or Escape) brings the tools back. */
+function setMax(on){ document.body.classList.toggle('max',on); zoom=1; pan={x:0,y:0}; autoZoom=true; setTimeout(layoutPage,60); setTimeout(layoutPage,350); }
+$('#btn-max').onclick=()=>{ setMax(true); const r=document.documentElement.requestFullscreen; if(r) r.call(document.documentElement).catch(()=>{}); };
+$('#btn-exitmax').onclick=()=>{ setMax(false); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); };
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&document.body.classList.contains('max')) setMax(false); });
 
 /* Real black-outline colouring shapes: left singular colour, right outline */
 function shapeSVG(i,colored,colorCount){

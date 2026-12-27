@@ -5,7 +5,7 @@ function sara_head(string $title): void {
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
         . '<title>' . htmlspecialchars($title) . ' · Sara Learning App</title>'
-        . '<meta name="theme-color" content="#6d28d9">'
+        . '<meta name="theme-color" content="#f2f2f7">'
         . '<link rel="manifest" href="manifest.json">'
         . '<link rel="icon" href="assets/icons/icon-192.png">'
         . '<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">'
@@ -13,7 +13,7 @@ function sara_head(string $title): void {
         . '<meta name="mobile-web-app-capable" content="yes">'
         . '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
         . '<meta name="apple-mobile-web-app-title" content="Sara Learn">'
-        . '<link rel="stylesheet" href="assets/app.css?v=2.0">'
+        . '<link rel="stylesheet" href="assets/app.css?v=41">'
         . '</head><body class="auth-body">';
 }
 function sara_foot(): void {
