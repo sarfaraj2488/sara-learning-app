@@ -10,7 +10,7 @@ const SIZES={medium:[14,30,56],advanced:[40,80,140]};
 const view=$('#view'),ctx=view.getContext('2d');
 const mk=()=>{const c=document.createElement('canvas');return [c,c.getContext('2d',{willReadFrequently:false})];};
 const [paint,px]=mk(),[lines,lx]=mk(),[live,vx]=mk(),[mask,mx]=mk();
-let idx=0,level='basic',color=COLORS[0][1],tool='paint',size=1,inside=true,ops=[],redo=[],cur=null,W=0,H=0,T={s:1,x:0,y:0},labels=null,boxes=[],shape='wide',penSeen=0,loadId=0,sampleOn=true,raf=0;
+let idx=0,level='basic',color=COLORS[0][1],tool='paint',size=1,inside=true,ops=[],redo=[],cur=null,W=0,H=0,T={s:1,x:0,y:0},labels=null,boxes=[],shape='wide',penSeen=0,loadId=0,raf=0;
 
 /* ---- storage (IndexedDB, falls back to memory) ---- */
 const mem={}; const dbp=new Promise(r=>{try{const q=indexedDB.open('sara-colour',1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);}catch(e){r(null);}});
@@ -32,17 +32,21 @@ async function open(i){
   idx=(i+G.length)%G.length; const my=++loadId; cur=null; ops=[]; redo=[];
   $('#gallery').hidden=true; $('#studio').hidden=false;
   const g=G[idx]; $('#word').textContent=`${g.ch} · ${g.word}`;
-  $('#sample').innerHTML=svg(g,COLORS[idx%10][1]);
-  if(innerWidth>innerHeight)$('#tools').prepend($('#sample'));else $('#stage').append($('#sample'));
+  $('#sample').classList.remove('big');$('#tools').prepend($('#sample'));
   const b=$('#stage').getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(3.6e6/(b.width*b.height)));
   shape=b.width>b.height?'wide':'tall'; W=Math.round(b.width*dpr);H=Math.round(b.height*dpr);
   for(const c of [view,paint,lines,live,mask]){c.width=W;c.height=H;}
   const pic=await picture(g.id); const saved=await load(key()); if(my!==loadId)return;
-  const a=parts(pic),m=(b.width<560||b.height<420?14:26)*dpr; T.s=Math.min((W-2*m)/a.w,(H-2*m)/a.h);T.x=(W-a.w*T.s)/2;T.y=(H-a.h*T.s)/2;
+  const a=parts(pic);sample(g,a,pic);const m=(b.width<560||b.height<420?14:26)*dpr; T.s=Math.min((W-2*m)/a.w,(H-2*m)/a.h);T.x=(W-a.w*T.s)/2;T.y=(H-a.h*T.s)/2;
   if(pic){lx.setTransform(T.s,0,0,T.s,T.x,T.y);lx.drawImage(pic,...a.p);lx.setTransform(1,0,0,1,0,0);}
   lx.setTransform(T.s*a.g[2],0,0,T.s*a.g[2],T.x+a.g[0]*T.s-g.vb[0]*a.g[2]*T.s,T.y+a.g[1]*T.s-g.vb[1]*a.g[2]*T.s);
   lx.lineWidth=Math.max(5*dpr,13*T.s)/(T.s*a.g[2]);lx.lineJoin='round';lx.strokeStyle='#111';lx.stroke(new Path2D(g.d));lx.setTransform(1,0,0,1,0,0);
   regions(); ops=saved.slice(); replay(); tools();
+}
+/* Coloured example in the same arrangement as the page. Tap it to see it big. */
+function sample(g,a,pic){
+  const k=a.g[2],img=pic?`<image href="pictures/c/${g.id}.svg?v=1" x="${a.p[0]}" y="${a.p[1]}" width="${a.p[2]}" height="${a.p[3]}"/>`:'';
+  $('#sample').innerHTML=`<svg viewBox="-12 -12 ${a.w+24} ${a.h+24}" aria-hidden="true"><path transform="translate(${a.g[0]-g.vb[0]*k} ${a.g[1]-g.vb[1]*k}) scale(${k})" d="${g.d}" fill="${COLORS[idx%10][1]}" stroke="#111" stroke-width="${13/k}" stroke-linejoin="round"/>${img}</svg>`;
 }
 /* Label every closed area once; ink pixels then join their nearest area, so a
    fill runs under the line (no white gap) and a tap on the line still works. */
@@ -135,10 +139,10 @@ let group=0;
 async function gallery(){loadId++;$('#studio').hidden=true;$('#gallery').hidden=false;
   const N=$('#groups');N.innerHTML='';GROUPS.forEach(([t],i)=>{const b=el('button','grp'+(i===group?' on':''),t);b.onclick=()=>{group=i;gallery();};N.append(b);});
   const keys=new Set([...(await io('readonly',s=>s.getAllKeys())||[]),...Object.keys(mem).filter(k=>mem[k].length)].map(k=>k.split(':')[0]));
-  const D=$('#grid');D.innerHTML='';const [,a,z]=GROUPS[group];for(let i=a;i<z;i++){const g=G[i],b=el('button','card'+(keys.has(g.id)?' done':''),svg(g,'#fff')+`<span>${g.word}</span>`);b.setAttribute('aria-label',`${g.ch} ${g.word}`);b.onclick=()=>open(i);D.append(b);}
+  const D=$('#grid');D.innerHTML='';const [,a,z]=GROUPS[group];for(let i=a;i<z;i++){const g=G[i],b=el('button','card'+(keys.has(g.id)?' done':''),svg(g,'#fff')+(window.PICTURES.includes(g.id)?`<img loading="lazy" alt="" src="pictures/c/${g.id}.svg?v=1">`:'')+`<span>${g.word}</span>`);b.setAttribute('aria-label',`${g.ch} ${g.word}`);b.onclick=()=>open(i);D.append(b);}
 }
 $('#back').onclick=()=>{group=GROUPS.findIndex(([,a,z])=>idx>=a&&idx<z);gallery();};
 $('#prev').onclick=()=>open(idx-1);$('#next').onclick=()=>open(idx+1);
-$('#sample').onclick=()=>$('#sample').classList.toggle('off');
+$('#sample').onclick=()=>{const s=$('#sample'),b=!s.classList.contains('big');s.classList.toggle('big',b);(b?$('#stage'):$('#tools')).prepend(s);if(b)$('#stage').append(s);};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('#studio').hidden)open(idx);},200);});
 gallery();

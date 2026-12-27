@@ -11,6 +11,8 @@ Live: https://sara.gourfresh.net
 - **মাঝারি / Medium:** brush, sizes, eraser, optional stay-inside-the-lines.
 - **জলরং / Watercolour:** transparent paint that mixes, plus water to lighten.
 
+Every page has a coloured example beside the tools; tap it to see it big.
+
 Works with finger, mouse and pencil. Drawings are saved on the device only.
 
 ## Status
