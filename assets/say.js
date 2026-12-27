@@ -1,6 +1,6 @@
 /* Spoken letters and words (assets/audio/<id>.mp3). One player for the whole app; a tap starts it, as iPad requires. */
 (() => {
-  const base = document.currentScript.src.replace(/say\.js.*$/, 'audio/'), VERSION = 2, player = new Audio();
+  const base = document.currentScript.src.replace(/say\.js.*$/, 'audio/'), VERSION = 3, player = new Audio();
   let queue = [];
   const next = () => { const id = queue.shift(); if (!id) return; player.src = `${base}${id}.mp3?v=${VERSION}`; const p = player.play(); if (p) p.catch(() => {}); };
   player.onended = next;
