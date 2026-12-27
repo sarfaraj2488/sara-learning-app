@@ -18,3 +18,4 @@ node_modules/
 package*.json
 tools/glyphs.json
 letters-check.png
+__pycache__/
