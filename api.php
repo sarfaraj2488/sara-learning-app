@@ -11,6 +11,7 @@ catch (SaraUnavailable $e) { header('Retry-After: 2'); out(['error' => 'busy'], 
 if (!$user) out(['error' => 'login_required'], 401);
 $uid = (int)$user['id'];
 $action = (string)($_GET['action'] ?? '');
+if ($action !== 'logout') sara_session_release();
 $db = sara_db();
 function practice_meta($book){ return in_array($book,['practice-blank','practice-fourline','practice-bengali'],true) ? ['id'=>$book,'pages'=>10] : null; }
 
@@ -23,7 +24,7 @@ if ($action === 'catalog' || $action === 'state') {
     $st = $db->prepare('SELECT book, last_page FROM book_state WHERE user_id=?');
     $st->execute([$uid]);
     foreach ($st as $r) if (isset($books[$r['book']])) $books[$r['book']]['lastPage'] = (int)$r['last_page'];
-    $st = $db->prepare("SELECT book, page, star, (strokes IS NOT NULL AND strokes <> '[]') AS has
+    $st = $db->prepare("SELECT book, page, star, (LENGTH(strokes) > 2) AS has
                         FROM page_work WHERE user_id=?");
     $st->execute([$uid]);
     foreach ($st as $r) {

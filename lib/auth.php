@@ -7,8 +7,14 @@ function sara_is_https(): bool {
     return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
         || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 }
+/** Let this user's other requests run: PHP allows only one open session at a time. */
+function sara_session_release(): void {
+    if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+    $GLOBALS['sara_session_released'] = true;
+}
 function sara_session(): void {
     if (session_status() === PHP_SESSION_ACTIVE) return;
+    if (!empty($GLOBALS['sara_session_released'])) return; // $_SESSION stays readable
     session_set_cookie_params([
         'lifetime' => 0, 'path' => '/', 'httponly' => true,
         'samesite' => 'Lax', 'secure' => sara_is_https(),

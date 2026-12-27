@@ -108,10 +108,21 @@ function sara_books(): array {
     }
     $books = array_values(array_filter($byId, fn($b) => (int)$b['pages'] > 0));
     usort($books, fn($a, $b) => [$a['sort'], $a['title']] <=> [$b['sort'], $b['title']]);
-    foreach ($books as &$b) unset($b['sort']);
+    foreach ($books as &$b) {
+        unset($b['sort']);
+        // Changes only when page files change, so tablets re-download a book only then.
+        $b['v'] = (int)@filemtime(sara_root() . '/assets/pages/' . $b['id'] . '/001.webp');
+    }
     return $books;
 }
 function sara_book(string $id): ?array {
-    foreach (sara_books() as $b) if ($b['id'] === $id) return $b;
-    return null;
+    if (!preg_match('/^[a-z0-9][a-z0-9_-]{0,47}$/', $id)) return null;
+    $pages = sara_count_pages($id); // only this book's folder, not the whole library
+    if ($pages < 1) return null;
+    try {
+        $st = sara_db()->prepare('SELECT title, active FROM books WHERE id=?');
+        $st->execute([$id]); $r = $st->fetch();
+        if ($r && (int)$r['active'] !== 1) return null;
+    } catch (Throwable $e) { $r = null; }
+    return ['id' => $id, 'title' => $r['title'] ?? $id, 'pages' => $pages];
 }

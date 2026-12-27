@@ -14,7 +14,7 @@ let books = [], state = {books:{}, settings:{}};
 let curBook = null, curPage = 1, strokes = [], undoStack = [], redoStack = [];
 let tool = 'pen', color = '#e53935', sizeIdx = 1, zoom = 1, pan = {x:0,y:0};
 let pencilOnly = false, starOn = false, saveTimer = null, pageAspect = 1.4142;
-let currentView = 'shelf', catalogEtag = null, newBookIds = new Set();
+let currentView = 'shelf', catalogEtag = null, catalogSig = '', newBookIds = new Set();
 
 /* ---- Long-press protection: no selection, callout or context menu ---- */
 ['contextmenu','selectstart','dragstart'].forEach(ev =>
@@ -58,7 +58,8 @@ async function api(action, opts = {}) {
   }
   return res.json();
 }
-const imgUrl = (book, page, thumb) => `img.php?b=${encodeURIComponent(book)}&p=${page}${thumb ? '&t=1' : ''}`;
+const imgUrl = (book, page, thumb) => { const b = books.find(x => x.id === book);
+  return `img.php?b=${encodeURIComponent(book)}&p=${page}${thumb ? '&t=1' : ''}&v=${b && b.v || 0}`; };
 const bookMeta = id => id.startsWith('practice-') ? {id,title:id==='practice-blank'?'Practice Blank':id==='practice-bengali'?'Practice Bengali Line':'Practice 4-Line English',bn:id==='practice-blank'?'অনুশীলন খালি পৃষ্ঠা':id==='practice-bengali'?'বাংলা লাইন খাতা':'চার লাইন ইংরেজি খাতা',pages:10} : books.find(b => b.id === id);
 function setSave(txt) { $('#save-state').textContent = txt; }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
@@ -69,6 +70,9 @@ async function refreshCatalog(reason) {
   try {
     const data = await api('catalog');
     if (!data) return; // 304: nothing changed
+    const sig = JSON.stringify([data.catalog, data.books, data.settings]);
+    if (sig === catalogSig) return;
+    catalogSig = sig;
     const knownKey = `sara:knownBooks:u${userId}`;
     let known = null;
     try { known = JSON.parse(localStorage.getItem(knownKey) || 'null'); } catch(e) {}
@@ -128,6 +132,16 @@ function renderShelf() {
   $('#app-subtitle').textContent = 'সারা লার্নিং অ্যাপ';
   show('shelf');
 }
+/* Load only the thumbnails the child can see (browsers' own lazy loading fetches almost the whole book). */
+let thumbIO = null;
+function lazyThumbs(grid) {
+  if (thumbIO) thumbIO.disconnect();
+  thumbIO = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const i = e.target; thumbIO.unobserve(i); i.src = i.dataset.src;
+  }), {root: $('#view-grid'), rootMargin: '250px 0px'});
+  setTimeout(() => grid.querySelectorAll('img[data-src]').forEach(i => thumbIO.observe(i)), 90); // after jumping to the last page
+}
 function openGrid(id, keepScroll) {
   curBook = id;
   const b = bookMeta(id); if (!b) { renderShelf(); return; }
@@ -139,14 +153,14 @@ function openGrid(id, keepScroll) {
   for (let p = 1; p <= b.pages; p++) {
     const t = document.createElement('button');
     t.className = 'thumb' + (p === st.lastPage ? ' last' : '');
-    t.innerHTML = id.startsWith('practice-') ? `<canvas width="220" height="311" data-practice-thumb="${p}"></canvas>` : `<img loading="lazy" draggable="false" src="${imgUrl(id,p,true)}" alt="Page ${p}">
+    t.innerHTML = id.startsWith('practice-') ? `<canvas width="220" height="311" data-practice-thumb="${p}"></canvas>` : `<img decoding="async" draggable="false" data-src="${imgUrl(id,p,true)}" alt="Page ${p}">
       ${(st.stars||[]).includes(p) ? '<span class="badge">⭐</span>' : ''}
       ${(st.drawn||[]).includes(p) ? '<span class="dot"></span>' : ''}
       <div class="num">${p}</div>`;
     t.onclick = () => openPage(id, p);
     grid.appendChild(t);
   }
-  show('grid');
+  show('grid'); lazyThumbs(grid);
   if(id.startsWith('practice-')) grid.querySelectorAll('[data-practice-thumb]').forEach(async cv=>{
     const pg=+cv.dataset.practiceThumb, x=cv.getContext('2d');
     const paint=strokes=>{
@@ -158,7 +172,7 @@ function openGrid(id, keepScroll) {
         st.points.forEach((pt,i)=> i?x.lineTo(pt[0]*220,pt[1]*311):x.moveTo(pt[0]*220,pt[1]*311)); x.stroke(); x.globalAlpha=1; });
     };
     let local=null; try{ local=JSON.parse(localStorage.getItem(`sara:u${userId}:${id}:${pg}`)||'null'); }catch(e){}
-    paint(local?local.strokes:[]);
+    paint(local?local.strokes:[]); if(local) return;
     try{ const d=await api(`page&book=${encodeURIComponent(id)}&page=${pg}`); paint(local&&local.pending?local.strokes:d.strokes); }catch(e){}
   });
   if (!keepScroll) {
@@ -181,7 +195,7 @@ function layoutPage() {
   if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
   redraw();
 }
-function drawStroke(s) {
+function drawStroke(s, from = 1) {
   const W = canvas.width, H = canvas.height;
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -193,7 +207,7 @@ function drawStroke(s) {
     const r = Math.max(1, s.width * W * (0.5 + (pts[0][2] ?? 0.5))) / 2;
     ctx.beginPath(); ctx.arc(pts[0][0]*W, pts[0][1]*H, r, 0, Math.PI*2); ctx.fill();
   } else {
-    for (let i = 1; i < pts.length; i++) {
+    for (let i = from; i < pts.length; i++) {
       const p0 = pts[i-1], p1 = pts[i];
       const pressure = 0.45 + ((p0[2] ?? 0.5) + (p1[2] ?? 0.5)) / 2;
       ctx.lineWidth = Math.max(1, s.width * W * pressure * (s.tool === 'marker' ? 2.4 : s.tool === 'eraser' ? 2.6 : 1));
@@ -209,7 +223,7 @@ function drawStroke(s) {
 }
 function redraw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  strokes.forEach(drawStroke);
+  strokes.forEach(s => drawStroke(s));
   $('#btn-undo').disabled = !undoStack.length;
   $('#btn-redo').disabled = !redoStack.length;
 }
@@ -218,11 +232,17 @@ function queueSave() {
   try { localStorage.setItem(localKey(), JSON.stringify({strokes, star: starOn, pending: true})); } catch(e) {}
   setSave('Saving…');
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(syncSave, 700);
+  saveTimer = setTimeout(syncSave, 700); savePending = true;
 }
+let savePending = false, openSeq = 0;
+/* Leaving a page: send its unsaved strokes now, before the page changes. */
+function flushSave() { if (savePending) { clearTimeout(saveTimer); syncSave(); } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
+const slim = list => list.map(s => ({...s, points: s.points.map(p => p.map(v => Math.round(v * 1e4) / 1e4))}));
 async function syncSave() {
   if (!curBook) return;
-  const book = curBook, page = curPage, payload = strokes;
+  savePending = false;
+  const book = curBook, page = curPage, payload = slim(strokes);
   try {
     await api('save', {body:{book, page, strokes: payload}});
     try {
@@ -239,6 +259,8 @@ async function syncSave() {
   } catch(e) { setSave('Offline — saved on iPad'); }
 }
 async function openPage(id, page) {
+  flushSave();
+  const seq = ++openSeq;
   curBook = id; curPage = page; zoom = 1; pan = {x:0,y:0};
   $('#zoom-label').textContent = 'Fit';
   const b = bookMeta(id); if (!b) { renderShelf(); return; }
@@ -257,7 +279,11 @@ async function openPage(id, page) {
   let local = null;
   try { local = JSON.parse(localStorage.getItem(localKey()) || 'null'); } catch(e) {}
   try {
+    if (local && local.strokes) { strokes = local.strokes; starOn = !!local.star; updateStar(); redraw(); } // show at once
+    const before = strokes.length;
     const data = await api(`page&book=${encodeURIComponent(id)}&page=${page}`);
+    if (seq !== openSeq) return; // the child already moved to another page
+    if (savePending || drawing || strokes.length !== before) { api('lastpage', {body:{book:id, page}}).catch(() => {}); return; } // already writing: keep it
     if (local && local.pending) {
       strokes = local.strokes || []; starOn = !!local.star; syncSave();
     } else {
@@ -265,6 +291,7 @@ async function openPage(id, page) {
       try { localStorage.setItem(localKey(), JSON.stringify({strokes, star: starOn, pending:false})); } catch(e) {}
     }
   } catch(e) {
+    if (seq !== openSeq) return;
     if (local) { strokes = local.strokes || []; starOn = !!local.star; }
     setSave('Offline mode');
   }
@@ -288,7 +315,7 @@ canvas.addEventListener('pointerdown', e => {
   if (!isPen && pencilOnly) return; // palm/thumb fully ignored, no swipe/pan steal
   if (drawing) return;
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-  undoStack.push(JSON.stringify(strokes)); if (undoStack.length > 60) undoStack.shift();
+  undoStack.push(strokes.slice()); if (undoStack.length > 60) undoStack.shift();
   redoStack = [];
   drawing = {id:e.pointerId, stroke:{tool, color, width:SIZES[sizeIdx], points:[toPage(e)]}};
   strokes.push(drawing.stroke);
@@ -303,12 +330,12 @@ canvas.addEventListener('pointermove', e => {
   e.preventDefault();
   let events = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
   if (!events.length) events = [e];
-  const s = drawing.stroke;
+  const s = drawing.stroke, n0 = s.points.length;
   events.forEach(ev => {
     const p = toPage(ev), last = s.points[s.points.length - 1];
     if (Math.hypot(p[0]-last[0], p[1]-last[1]) > 0.0012) s.points.push(p);
   });
-  redraw();
+  if (s.points.length > n0) drawStroke(s, n0);
 });
 function endPointer(e) {
   if (panning && e.pointerId === panning.id) { panning = null; return; }
@@ -359,14 +386,14 @@ $('#tool-pen').onclick = () => setTool('pen');
 $('#tool-marker').onclick = () => setTool('marker');
 $('#tool-eraser').onclick = () => setTool('eraser');
 $('#btn-undo').onclick = () => { if (!undoStack.length) return;
-  redoStack.push(JSON.stringify(strokes)); strokes = JSON.parse(undoStack.pop()); redraw(); queueSave(); };
+  redoStack.push(strokes.slice()); strokes = undoStack.pop(); redraw(); queueSave(); };
 $('#btn-redo').onclick = () => { if (!redoStack.length) return;
-  undoStack.push(JSON.stringify(strokes)); strokes = JSON.parse(redoStack.pop()); redraw(); queueSave(); };
+  undoStack.push(strokes.slice()); strokes = redoStack.pop(); redraw(); queueSave(); };
 $('#btn-clear').onclick = () => confirmModal(
   'Clear this page? <span class="bn">এই পৃষ্ঠা মুছবে?</span>',
   'The writing on this page will be removed. The star stays.',
   'Clear মুছুন', async () => {
-    undoStack.push(JSON.stringify(strokes)); redoStack = [];
+    undoStack.push(strokes.slice()); redoStack = [];
     strokes = []; redraw(); queueSave();
     api('clearpage', {body:{book:curBook, page:curPage}}).catch(() => {});
   });
@@ -388,8 +415,8 @@ $('#btn-zoom').onclick = () => {
 $('#btn-prev').onclick = () => { if (curPage > 1) openPage(curBook, curPage - 1); };
 $('#btn-next').onclick = () => { const b = bookMeta(curBook); if (b && curPage < b.pages) openPage(curBook, curPage + 1); };
 $('#btn-pages').onclick = () => openGrid(curBook);
-$('#btn-home').onclick = async () => { show('shelf'); await refreshCatalog('shelf'); renderShelf(); };
-$('#btn-grid-back').onclick = async () => { show('shelf'); await refreshCatalog('shelf'); renderShelf(); };
+$('#btn-home').onclick = async () => { flushSave(); renderShelf(); refreshCatalog('shelf'); };
+$('#btn-grid-back').onclick = async () => { flushSave(); renderShelf(); refreshCatalog('shelf'); };
 window.addEventListener('resize', () => { if (currentView === 'page') layoutPage(); });
 
 /* Modal + parents / account */
@@ -554,18 +581,24 @@ $('#btn-parents').onclick = () => {
 (async function init() {
   buildToolbar();
   pencilNote();
-  await refreshCatalog('init');
+  try { // show the last known shelf at once, then update it from the server
+    const c = JSON.parse(localStorage.getItem(`sara:catalog:u${userId}`) || 'null');
+    if (c && c.catalog) { books = c.catalog; state = {books: c.books || {}, settings: c.settings || {}};
+      if (state.settings.pencilOnly !== undefined) pencilOnly = String(state.settings.pencilOnly) === '1'; pencilNote(); }
+  } catch(e) {}
   renderShelf();
+  await refreshCatalog('init');
 })();
 
 /* Refresh icon: clear cache, fetch fresh from server */
 const refreshBtn = document.getElementById('btn-refresh');
 if (refreshBtn) refreshBtn.onclick = async () => {
   refreshBtn.textContent = '…'; setSave('Refreshing…');
-  try { if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
+  try { // keep downloaded page images: they carry their own version
+    if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.filter(k => !k.startsWith('sara-pages')).map(k => caches.delete(k))); }
     if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.update())); }
   } catch(e) {}
-  catalogEtag = null;
+  catalogEtag = null; catalogSig = '';
   await refreshCatalog('manual');
   if (curBook && currentView === 'page') openPage(curBook, curPage);
   refreshBtn.textContent = '↻'; setSave('Fresh ✓');
@@ -815,8 +848,6 @@ function shapeSVG(i,colored,colorCount){
   return `<svg viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 }
 
-document.addEventListener('touchstart',e=>{ if(pencilOnly && currentView==='page') e.preventDefault(); },{passive:false});
-document.addEventListener('touchmove',e=>{ if(pencilOnly) e.preventDefault(); },{passive:false});
 
 function drawImg(i,kind){ return i<26?`assets/draw/az-${i+1}-${kind}.webp?v=36`:i<77?`assets/draw/bn-${i-25}-${kind}.webp?v=36`:i<87?`assets/draw/num-${i-76}-${kind}.webp?v=36`:`assets/draw/bnum-${i-86}-${kind}.webp?v=36`; }
 
