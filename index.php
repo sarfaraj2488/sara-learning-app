@@ -182,7 +182,7 @@ if (!$user) {
     <div id="modal-body"></div>
   </div>
 </div>
-<script src="assets/say.js?v=4"></script>
+<script src="assets/say.js?v=5"></script>
 <script src="assets/guide.js?v=1"></script>
 <script src="assets/app.js?v=42"></script>
 <script>
