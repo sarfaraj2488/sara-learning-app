@@ -184,7 +184,7 @@ if (!$user) {
     <div id="modal-body"></div>
   </div>
 </div>
-<script src="assets/say.js?v=1"></script>
+<script src="assets/say.js?v=2"></script>
 <script src="assets/app.js?v=40"></script>
 <script>
 if ('serviceWorker' in navigator) {
