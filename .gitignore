@@ -1,0 +1,14 @@
+config.php
+assets/pages/*
+assets/thumbs/*
+!**/.gitkeep
+!assets/pages/.htaccess
+*.zip
+*.sql.gz
+*.log
+.DS_Store
+!assets/thumbs/.htaccess
+node_modules/
+package*.json
+tools/glyphs.json
+letters-check.png

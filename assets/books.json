@@ -1,0 +1,65 @@
+[
+  {
+    "id": "alphabet",
+    "title": "Alphabet Dotted",
+    "bn": "বর্ণমালা",
+    "pages": 86,
+    "color": "#7c4dff"
+  },
+  {
+    "id": "missing",
+    "title": "Missing Letter",
+    "bn": "হারানো বর্ণ",
+    "pages": 91,
+    "color": "#ff7043"
+  },
+  {
+    "id": "numbers",
+    "title": "Numbers 1–10",
+    "bn": "সংখ্যা ১–১০",
+    "pages": 19,
+    "color": "#26a69a"
+  },
+  {
+    "id": "colours",
+    "title": "Colours & Shapes",
+    "bn": "রঙ ও আকার",
+    "pages": 20,
+    "color": "#ec407a"
+  },
+  {
+    "id": "body",
+    "title": "Body Parts",
+    "bn": "শরীরের অংশ",
+    "pages": 18,
+    "color": "#42a5f5"
+  },
+  {
+    "id": "animals",
+    "title": "Animals & Fruits",
+    "bn": "প্রাণী ও ফল",
+    "pages": 26,
+    "color": "#66bb6a"
+  },
+  {
+    "id": "rhymes",
+    "title": "Rhymes & Story",
+    "bn": "ছড়া ও গল্প",
+    "pages": 32,
+    "color": "#ffa726"
+  },
+  {
+    "id": "vehicles",
+    "title": "Vehicles & Daily Things",
+    "bn": "যানবাহন ও দৈনন্দিন জিনিস",
+    "pages": 26,
+    "color": "#5c6bc0"
+  },
+  {
+    "id": "family",
+    "title": "Family & Home",
+    "bn": "পরিবার ও বাড়ি",
+    "pages": 26,
+    "color": "#ab47bc"
+  }
+]
