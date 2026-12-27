@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Colouring / রং করো — Sara Learning App</title>
+<meta name="theme-color" content="#5b3fc4"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="colour.css?v=1"></head>
+<body>
+<section id="gallery">
+  <header><a class="btn" href="../" aria-label="Home / বাড়ি">🏠</a><h1>রং করো <small>Colouring</small></h1></header>
+  <nav id="groups" aria-label="Letter groups"></nav><div id="grid"></div>
+</section>
+<section id="studio" hidden>
+  <div id="top">
+    <button class="btn" id="back" aria-label="All pages / সব পাতা">⬅</button>
+    <div id="levels" role="group" aria-label="Level"></div>
+    <div id="word" aria-live="polite"></div>
+    <button class="btn" id="prev" aria-label="Previous / আগেরটা">◀</button><button class="btn" id="next" aria-label="Next / পরেরটা">▶</button>
+  </div>
+  <div id="stage"><canvas id="view"></canvas><button id="sample" aria-label="Colour sample: show or hide"></button><div id="toast" role="status"></div></div>
+  <div id="tools">
+    <div id="actions"></div><div id="palette" role="group" aria-label="Colours / রং"></div>
+  </div>
+</section>
+<script src="glyphs.js?v=1"></script><script src="colour.js?v=1"></script>
+</body></html>

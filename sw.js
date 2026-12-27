@@ -2,9 +2,10 @@
 // Fresh-data rule: catalog/API/login are ALWAYS network (never cached), so new
 // books and progress appear on next open. Only immutable page images and the
 // versioned app shell are cached.
-const SHELL = 'sara-shell-v36';
-const PAGES = 'sara-pages-v36';
-const SHELL_FILES = ['./assets/app.css?v=36.0','./assets/app.js?v=36.0',
+const SHELL = 'sara-shell-v37';
+const PAGES = 'sara-pages-v37';
+const SHELL_FILES = ['./colour/','./colour/colour.css?v=1','./colour/colour.js?v=1','./colour/glyphs.js?v=1',
+  './assets/app.css?v=37.0','./assets/app.js?v=37.0',
   './assets/icons/icon-192.png','./assets/icons/icon-512.png',
   './assets/icons/apple-touch-icon.png','./manifest.json'];
 self.addEventListener('install', e => {

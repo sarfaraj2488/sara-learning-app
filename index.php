@@ -62,6 +62,7 @@ if (!$user) {
       </label>
       <button class="big-btn" type="submit">Open / খুলুন 📚</button>
     </form>
+    <p><a class="big-btn" style="display:block;text-align:center;text-decoration:none" href="colour/">🎨 Colour without login / লগ ইন ছাড়াই রং করো</a></p>
     <p class="auth-links">
       <a href="forgot.php">Forgot password? / পাসওয়ার্ড ভুলে গেছেন?</a><br>
       New user? <a href="register.php"><b>Create account / অ্যাকাউন্ট খুলুন</b></a>
@@ -101,7 +102,7 @@ if (!$user) {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Sara Learn">
-<link rel="stylesheet" href="assets/app.css?v=36.0">
+<link rel="stylesheet" href="assets/app.css?v=37.0">
 </head>
 <body>
 <div id="app" data-csrf="<?= htmlspecialchars($csrf) ?>"
@@ -182,7 +183,7 @@ if (!$user) {
     <div id="modal-body"></div>
   </div>
 </div>
-<script src="assets/app.js?v=36.0"></script>
+<script src="assets/app.js?v=37.0"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

@@ -31,7 +31,7 @@ if ($action === 'catalog' || $action === 'state') {
         if ((int)$r['star'] === 1) $books[$r['book']]['stars'][] = (int)$r['page'];
         if ((int)$r['has'] === 1) $books[$r['book']]['drawn'][] = (int)$r['page'];
     }
-    $settings = ['pencilOnly' => '1'];
+    $settings = ['pencilOnly' => '0']; // finger works by default; parents can turn on pencil-only
     $st = $db->prepare('SELECT k, v FROM user_settings WHERE user_id=?');
     $st->execute([$uid]);
     foreach ($st as $r) $settings[$r['k']] = $r['v'];

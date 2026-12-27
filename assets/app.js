@@ -13,7 +13,7 @@ const SIZES = [0.004, 0.008, 0.014, 0.022];
 let books = [], state = {books:{}, settings:{}};
 let curBook = null, curPage = 1, strokes = [], undoStack = [], redoStack = [];
 let tool = 'pen', color = '#e53935', sizeIdx = 1, zoom = 1, pan = {x:0,y:0};
-let pencilOnly = true, starOn = false, saveTimer = null, pageAspect = 1.4142;
+let pencilOnly = false, starOn = false, saveTimer = null, pageAspect = 1.4142;
 let currentView = 'shelf', catalogEtag = null, newBookIds = new Set();
 
 /* ---- Long-press protection: no selection, callout or context menu ---- */
@@ -108,7 +108,7 @@ function renderShelf() {
   });
   const dc=document.createElement('button'); dc.className='book-card'; dc.style.setProperty('--c','#ec4899');
   dc.innerHTML=`<div style="font-size:64px;padding:28px">🎨</div><h3>Drawing Colouring</h3><div class="bn">ছবি রঙ করো</div><div class="book-meta"><span>97 images</span><span>Basic · Medium · Advanced</span></div>`;
-  dc.onclick=openDrawing; shelf.appendChild(dc);
+  dc.onclick=()=>{location.href='colour/';}; shelf.appendChild(dc);
   books.forEach(b => {
     const st = state.books[b.id] || {lastPage:1, stars:[], drawn:[]};
     const done = new Set([...(st.stars||[]), ...(st.drawn||[])]).size;
