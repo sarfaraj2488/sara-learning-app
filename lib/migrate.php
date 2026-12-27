@@ -18,7 +18,12 @@ function sara_migrate(): void {
             $st = $db->prepare("SELECT v FROM settings WHERE k='schema_version'");
             $st->execute(); $ver = $st->fetch()['v'] ?? null;
         } catch (Throwable $e) { /* settings table may not exist yet */ }
-        if ($ver === '2') return;
+        if ($ver === '3') return;
+        if ($ver === '2') { // v3: no child's name in a public book title
+            $db->prepare("UPDATE books SET title='Picture Cards', bn='ছবির কার্ড' WHERE id='shan'")->execute();
+            $db->prepare("UPDATE settings SET v='3' WHERE k='schema_version'")->execute();
+            return;
+        }
         $db->query("SELECT GET_LOCK('sara_migrate_v2', 10)");
         try {
             // Re-check inside the lock.

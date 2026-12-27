@@ -15,8 +15,11 @@ Every page has a coloured example beside the tools; tap it to see it big.
 
 Works with finger, mouse and pencil. Drawings are saved on the device only.
 
-## Status
-Under active development. Workbook page images are **not** in this repository; without them the shelf shows the practice books and colouring only.
+## Books
+The Alphabet and Missing Letter books are drawn by `tools/build_books.py` from open fonts and our own pictures, and are included. The other workbooks contain photos whose rights belong to their owners, so they are **not** in this repository; `patches/` holds only our corrections to them.
+
+## Updates
+`tools/deploy.sh` runs on the server every few minutes: branch `main` goes to the test site, branch `live` to the app. A release that does not answer correctly is undone automatically.
 
 ## Run it
 1. PHP 8.1+ with `pdo_mysql`, and MySQL/MariaDB.

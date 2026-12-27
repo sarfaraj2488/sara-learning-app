@@ -17,7 +17,7 @@ L=$(git rev-parse origin/live 2>/dev/null) || exit 0
 [ "$L" = "$(cat "$HOME/.sara-live-version" 2>/dev/null)" ] && exit 0
 git checkout -q --detach "$L" || { say "checkout failed"; exit 1; }
 for f in *.php lib/*.php tools/*.php; do [ -f "$f" ] && { php -l "$f" >/dev/null 2>&1 || { say "refused $L: error in $f"; echo "$L" > "$HOME/.sara-live-version"; exit 1; }; }; done
-EX=(--exclude .git --exclude .gitignore --exclude README.md --exclude tools --exclude config.example.php --exclude .gitkeep --exclude books.json)
+EX=(--exclude .git --exclude .gitignore --exclude README.md --exclude tools --exclude patches --exclude config.example.php --exclude .gitkeep --exclude books.json)
 mkdir -p "$PREV" && rsync -a --delete --exclude config.php "$APP/" "$PREV/" || { say "backup failed"; exit 1; }
 rsync -a "${EX[@]}" ./ "$APP/"
 [ -f tools/after_deploy.php ] && php tools/after_deploy.php "$APP" >> "$LOG" 2>&1
@@ -25,4 +25,4 @@ echo "$L" > "$APP/version.txt"; echo "$L" > "$HOME/.sara-live-version"
 sleep 2
 A=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$URL/index.php"); B=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$URL/api.php?action=catalog"); C=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$URL/colour/")
 if [ "$A$B$C" = "200401200" ]; then say "live $L ok"
-else rsync -a "$PREV/" "$APP/"; echo "rolled back $L ($A $B $C)" > "$APP/version.txt"; say "live $L FAILED ($A $B $C), previous version restored"; fi
+else rsync -a "$PREV/" "$APP/"; rm -f "$HOME/sara-pages-original/.applied"; echo "rolled back $L ($A $B $C)" > "$APP/version.txt"; say "live $L FAILED ($A $B $C), previous version restored"; fi

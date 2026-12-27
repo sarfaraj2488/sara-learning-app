@@ -1,6 +1,10 @@
 config.php
 assets/pages/*
 assets/thumbs/*
+!assets/pages/alphabet/
+!assets/pages/missing/
+!assets/thumbs/alphabet/
+!assets/thumbs/missing/
 !**/.gitkeep
 !assets/pages/.htaccess
 *.zip
