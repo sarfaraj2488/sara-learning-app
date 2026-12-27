@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sara Audio Maker</title></head><body style="font:18px sans-serif;padding:20px">
+<h2>Sara Audio Maker</h2><button id="go" style="font-size:20px;padding:12px 24px">Make audio</button> <button id="dl" style="font-size:20px;padding:12px 24px">Download</button>
+<p id="st">ready</p><pre id="log" style="font-size:13px;white-space:pre-wrap"></pre>
+<script>
+const apiKey="";
+const HOW="Speak like a warm, cheerful kindergarten teacher reading a picture book to a 4-year-old child. Natural, gentle, normal speaking pace, clear words, a short pause at each new line. Say Bengali lines in natural standard Bengali and English lines in clear English. Read exactly these lines and nothing else:\n";
+const SRC="https://raw.githubusercontent.com/sarfaraj2488/sara-learning-app/main/tools/page_lines.json";
+let J=[],FILE=6;const out={},sent={},$=i=>document.getElementById(i),wait=t=>new Promise(r=>setTimeout(r,t));let busy=false;
+const log=t=>{$("log").textContent=(t+"\n"+$("log").textContent).slice(0,2500)};
+const stat=t=>{$("st").textContent=(t||"working")+" "+Object.keys(out).length+" of "+J.length};
+const ask=(m,b)=>fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent?key="+apiKey,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+const wav=(b64,sr)=>{const p=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),h=new DataView(new ArrayBuffer(44)),w=(o,s)=>[...s].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0)));w(0,"RIFF");h.setUint32(4,36+p.length,true);w(8,"WAVEfmt ");h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,sr,true);h.setUint32(28,sr*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,"data");h.setUint32(40,p.length,true);const a=new Uint8Array(44+p.length);a.set(new Uint8Array(h.buffer));a.set(p,44);let s="";for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return btoa(s)};
+async function hear(d){for(const m of ["gemini-2.5-flash-preview-09-2025","gemini-2.5-flash"])for(let n=0;n<3;n++){try{const r=await ask(m,{contents:[{parts:[{text:"Write down exactly what is said in this audio, Bengali words in Bengali script and English words in English. Only the words."},{inlineData:{mimeType:"audio/wav",data:wav(d.data,+(/rate=(\d+)/.exec(d.mimeType)||[0,24000])[1])}}]}]});if(r.status==404||r.status==403)break;if(r.ok){const t=(await r.json()).candidates?.[0]?.content?.parts?.map(q=>q.text||"").join(" ");if(t)return t.replace(/\s+/g," ")}}catch(e){}await wait(2500)}return"?"}
+async function one([id,L]){
+  const t=L.join("\n");
+  for(let n=0;n<8;n++){try{
+    const r=await ask("gemini-2.5-flash-preview-tts",{contents:[{parts:[{text:HOW+t}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Sulafat"}}}},model:"gemini-2.5-flash-preview-tts"});
+    if(!r.ok){log(id+" http "+r.status);await wait(Math.min(60000,3000*2**n));continue}
+    const d=(await r.json()).candidates?.[0]?.content?.parts?.find(q=>q.inlineData)?.inlineData;
+    if(d){const h=await hear(d);out[id]=[d.mimeType,L.join(" ")+" | "+h.replace(/[\t\n]/g," "),d.data];stat();return}log(id+" empty")}catch(e){log(id+" "+e.message)}await wait(2000)}
+  log(id+" FAILED")}
+$("go").onclick=async()=>{if(busy)return;busy=true;try{if(!J.length)J=await(await fetch(SRC)).json()}catch(e){log("list "+e.message);busy=false;return}stat();const q=J.filter(j=>!out[j[0]]);await Promise.all([0,1,2,3].map(async()=>{while(q.length)await one(q.shift())}));busy=false;stat("finished")};
+$("dl").onclick=()=>{const k=Object.keys(out).filter(i=>!sent[i]);if(!k.length)return;const b=new Blob(k.map(i=>i+"\t"+out[i].join("\t")+"\n"),{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="sara-audio-"+FILE+++".txt";document.body.append(a);a.click();k.forEach(i=>{sent[i]=1;out[i]=[1]})};
+</script></body></html>
