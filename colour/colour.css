@@ -19,6 +19,8 @@ button svg,a.btn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap
 #studio{position:fixed;inset:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 190px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none;user-select:none;-webkit-user-select:none}
 #top{grid-column:1/-1;display:grid;grid-template-columns:46px minmax(0,1fr) auto minmax(0,1fr) 46px;align-items:center;gap:10px;padding:8px}
 #prev{justify-self:end}
+#name{display:flex;align-items:center;gap:10px;min-width:0}
+#say{background:var(--accent);color:#fff}
 #word{font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
 #levels{display:flex;background:var(--fill);border-radius:15px;padding:3px}
 .lv{height:44px;padding:0 20px;border-radius:12px;font-size:17px;font-weight:500;white-space:nowrap}

@@ -144,13 +144,15 @@ function tools(){
 }
 function share(){show();view.toBlob(async b=>{const f=new File([b],`colour-${G[idx].id}.png`,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});}catch(e){}return;}const a=el('a');a.download=f.name;a.href=URL.createObjectURL(b);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);});}
 let group=0;
-async function gallery(){loadId++;$('#studio').hidden=true;$('#gallery').hidden=false;
+/* Say the letter when a page opens, unless sound was switched off in the books. */
+const greet=()=>{let on=true;try{on=localStorage.getItem('sara:sound')!=='0';}catch(e){}if(on)say.play(G[idx].id);};
+async function gallery(){loadId++;say.stop();$('#studio').hidden=true;$('#gallery').hidden=false;
   const N=$('#groups');N.innerHTML='';GROUPS.forEach(([t],i)=>{const b=el('button','grp'+(i===group?' on':''),t);b.onclick=()=>{group=i;gallery();};N.append(b);});
   const keys=new Set([...(await io('readonly',s=>s.getAllKeys())||[]),...Object.keys(mem).filter(k=>mem[k].length)].map(k=>k.split(':')[0]));
-  const D=$('#grid');D.innerHTML='';const [,a,z]=GROUPS[group];for(let i=a;i<z;i++){const g=G[i],b=el('button','card'+(keys.has(g.id)?' done':''),svg(g,'#fff')+(window.PICTURES.includes(g.id)?`<img loading="lazy" alt="" src="pictures/c/${g.id}.svg?v=2">`:'')+`<span>${g.word}</span>`);b.setAttribute('aria-label',`${g.ch} ${g.word}`);b.onclick=()=>open(i);D.append(b);}
+  const D=$('#grid');D.innerHTML='';const [,a,z]=GROUPS[group];for(let i=a;i<z;i++){const g=G[i],b=el('button','card'+(keys.has(g.id)?' done':''),svg(g,'#fff')+(window.PICTURES.includes(g.id)?`<img loading="lazy" alt="" src="pictures/c/${g.id}.svg?v=2">`:'')+`<span>${g.word}</span>`);b.setAttribute('aria-label',`${g.ch} ${g.word}`);b.onclick=()=>{open(i);greet();};D.append(b);}
 }
 $('#back').onclick=()=>{group=GROUPS.findIndex(([,a,z])=>idx>=a&&idx<z);gallery();};
-$('#prev').onclick=()=>open(idx-1);$('#next').onclick=()=>open(idx+1);
+$('#prev').onclick=()=>{open(idx-1);greet();};$('#next').onclick=()=>{open(idx+1);greet();};$('#say').onclick=()=>say.play(G[idx].id);
 $('#sample').onclick=()=>{const s=$('#sample'),b=!s.classList.contains('big');s.classList.toggle('big',b);if(b)$('#stage').append(s);else $('#tools').prepend(s);};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('#studio').hidden)open(idx);},200);});
 gallery();

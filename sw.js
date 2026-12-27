@@ -3,9 +3,9 @@
 // - Versioned css/js: from the tablet if present. New versions have a new address.
 // - The app page itself: from the server, or the saved copy if the server is slow or offline.
 // - api.php: never touched here.
-const SHELL = 'sara-shell-v40', IMAGES = 'sara-pages';
-const FILES = ['./colour/','./colour/colour.css?v=3','./colour/colour.js?v=3','./colour/glyphs.js?v=3',
-  './assets/app.css?v=39','./assets/app.js?v=39','./assets/icons/icon-192.png','./manifest.json'];
+const SHELL = 'sara-shell-v41', IMAGES = 'sara-pages';
+const FILES = ['./colour/','./colour/colour.css?v=4','./colour/colour.js?v=4','./colour/glyphs.js?v=3',
+  './assets/app.css?v=40','./assets/app.js?v=40','./assets/say.js?v=1','./assets/icons/icon-192.png','./manifest.json'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(SHELL).then(c => Promise.allSettled(FILES.map(f => c.add(f)))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
@@ -17,6 +17,17 @@ async function saved(name, req) {
   const res = await fetch(req);
   if (res.ok) c.put(req, res.clone());
   return res;
+}
+// Safari asks for sound in pieces (Range); keep the whole clip and answer with the piece.
+async function sound(req) {
+  const c = await caches.open(IMAGES);
+  let hit = await c.match(req.url);
+  if (!hit) { hit = await fetch(req.url); if (!hit.ok) return hit; await c.put(req.url, hit.clone()); }
+  const m = /bytes=(\d+)-(\d*)/.exec(req.headers.get('range') || '');
+  if (!m) return hit;
+  const all = await hit.arrayBuffer(), from = +m[1], to = Math.min(m[2] ? +m[2] : all.byteLength - 1, all.byteLength - 1);
+  return new Response(all.slice(from, to + 1), { status: 206, headers: { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes',
+    'Content-Range': `bytes ${from}-${to}/${all.byteLength}`, 'Content-Length': String(to - from + 1) } });
 }
 async function fresh(req) {
   const c = await caches.open(SHELL);
@@ -30,7 +41,8 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin) return;
   const p = u.pathname;
-  if (p.endsWith('/img.php') || p.includes('/colour/pictures/')) e.respondWith(saved(IMAGES, e.request));
+  if (p.includes('/assets/audio/')) e.respondWith(sound(e.request));
+  else if (p.endsWith('/img.php') || p.includes('/colour/pictures/')) e.respondWith(saved(IMAGES, e.request));
   else if (u.searchParams.has('v') && /\.(css|js)$/.test(p)) e.respondWith(saved(SHELL, e.request));
   else if (p.endsWith('/') || p.endsWith('/index.php')) e.respondWith(fresh(e.request));
 });

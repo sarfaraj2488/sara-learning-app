@@ -102,7 +102,7 @@ if (!$user) {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Sara Learn">
-<link rel="stylesheet" href="assets/app.css?v=39">
+<link rel="stylesheet" href="assets/app.css?v=40">
 </head>
 <body>
 <div id="app" data-csrf="<?= htmlspecialchars($csrf) ?>"
@@ -143,6 +143,7 @@ if (!$user) {
           <img id="page-img" alt="Book page" draggable="false">
           <canvas id="draw"></canvas>
         </div>
+        <button id="btn-say" class="hidden" aria-label="Listen / শোনো"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg>শোনো</button>
         <div id="page-chip"><span id="page-label"></span><span id="pencil-note"></span></div>
       </div>
       <button id="btn-next" class="nav-arrow" aria-label="Next page">▶</button>
@@ -183,7 +184,8 @@ if (!$user) {
     <div id="modal-body"></div>
   </div>
 </div>
-<script src="assets/app.js?v=39"></script>
+<script src="assets/say.js?v=1"></script>
+<script src="assets/app.js?v=40"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

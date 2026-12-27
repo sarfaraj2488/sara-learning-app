@@ -99,6 +99,7 @@ window.addEventListener('online', () => { setSave('Back online'); refreshCatalog
 window.addEventListener('pageshow', e => { if (e.persisted) refreshCatalog('pageshow'); });
 
 function show(view) {
+  if (view !== 'page') say.stop();
   currentView = view;
   ['shelf','grid','page','draw'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== view));
 }
@@ -270,6 +271,8 @@ async function openPage(id, page) {
   $('#btn-prev').disabled = page <= 1;
   $('#btn-next').disabled = page >= b.pages;
   show('page');
+  const clips = say.page(id, page); $('#btn-say').classList.toggle('hidden', !clips.length);
+  if (clips.length && soundOn) say.play(clips); else say.stop();
   const img = $('#page-img');
   img.onload = () => { pageAspect = img.naturalHeight / img.naturalWidth; layoutPage(); };
   if (id.startsWith('practice-')) { img.src = practiceBg(id); pageAspect = 1.4142; layoutPage(); }
@@ -397,8 +400,10 @@ $('#btn-clear').onclick = () => confirmModal(
     strokes = []; redraw(); queueSave();
     api('clearpage', {body:{book:curBook, page:curPage}}).catch(() => {});
   });
+$('#btn-say').onclick = () => say.play(say.page(curBook, curPage));
 $('#btn-star').onclick = async () => {
   starOn = !starOn; updateStar();
+  if (starOn && soundOn) say.play('ok-' + (1 + (curPage % 2)));
   const st = state.books[curBook];
   if (st) { st.stars = (st.stars||[]).filter(p => p !== curPage); if (starOn) st.stars.push(curPage); }
   try { const l = JSON.parse(localStorage.getItem(localKey()) || '{}');
@@ -646,7 +651,7 @@ canvas.addEventListener('pointerdown',e=>{ lastSoundPos={x:e.clientX,y:e.clientY
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,stopSound));
 const soundBtn=document.getElementById('btn-sound');
 function soundLabel(){ if(soundBtn) soundBtn.querySelector('.tic').textContent=soundOn?'🔊':'🔇'; }
-if(soundBtn) soundBtn.onclick=()=>{ soundOn=!soundOn; localStorage.setItem('sara:sound',soundOn?'1':'0'); soundLabel(); if(!soundOn) stopSound(); };
+if(soundBtn) soundBtn.onclick=()=>{ soundOn=!soundOn; localStorage.setItem('sara:sound',soundOn?'1':'0'); soundLabel(); if(!soundOn){ stopSound(); say.stop(); } };
 soundLabel();
 
 /* Save page as photo */
