@@ -1,0 +1,6 @@
+# Updates must reach children at once: always revalidate the page itself.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
