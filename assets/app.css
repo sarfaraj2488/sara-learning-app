@@ -240,3 +240,6 @@ input[type=color]{width:58px;height:58px;border:0;background:none}
 #draw-stage{gap:12px}
 
 #modal .pill:not(.primary){background:var(--bg)}#modal .pill{flex:none}
+#bravo{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:rgba(255,255,255,.6);font-size:44px;font-weight:700;color:#8a5a00;border-radius:12px}
+#bravo.on{display:flex;animation:bravo .4s}#bravo svg{width:170px;fill:#ffd23f;stroke:#e0a100;stroke-width:1}
+@keyframes bravo{from{transform:scale(.7);opacity:0}}@media (prefers-reduced-motion:reduce){#bravo.on{animation:none}}

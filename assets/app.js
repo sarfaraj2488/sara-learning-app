@@ -280,6 +280,7 @@ async function openPage(id, page) {
   $('#btn-prev').disabled = page <= 1;
   $('#btn-next').disabled = page >= b.pages;
   show('page');
+  setGuide(id, page);
   const clips = say.page(id, page); $('#btn-say').classList.toggle('hidden', !clips.length);
   if (clips.length && soundOn) say.play(clips); else say.stop();
   const img = $('#page-img');
@@ -310,6 +311,25 @@ async function openPage(id, page) {
   updateStar(); redraw();
   const st = state.books[id]; if (st) st.lastPage = page;
   api('lastpage', {body:{book:id, page}}).catch(() => {});
+}
+/* Books with lines to trace: a moving dot shows the way, and a finished page gets its star by itself. */
+const GUIDED = ['lines'], guideData = {}, guideSvg = guide.svg(); let guidePaths = [];
+$('#page-wrap').append(guideSvg);
+async function setGuide(id, page) {
+  const wide = GUIDED.includes(id); if (wide !== setGuide.wide) { setGuide.wide = wide; $('#sizes').children[wide ? 3 : 1].click(); } // small hands: a thick line
+  guide.stop(guideSvg); guidePaths = []; $('#btn-guide').classList.add('hidden'); $('#bravo').classList.remove('on');
+  if (!wide) return;
+  try { guideData[id] ??= await fetch(`assets/guides/${id}.json?v=1`).then(r => r.json()); } catch(e) { return; }
+  if (curBook !== id || curPage !== page) return;
+  guidePaths = guideData[id][page] || []; $('#btn-guide').classList.toggle('hidden', !guidePaths.length);
+  setTimeout(() => { if (curBook === id && curPage === page && !drawing && !strokes.length) guide.play(guideSvg, guidePaths); }, 700);
+}
+$('#btn-guide').onclick = () => guide.play(guideSvg, guidePaths);
+function checkTraced() {
+  if (!guidePaths.length || starOn) return;
+  const lines = strokes.filter(s => s.tool !== 'eraser').map(s => s.points.map(p => [p[0] * 1150, p[1] * 1628]));
+  if (!guide.traced(guidePaths, lines).every(Boolean)) return;
+  $('#btn-star').click(); $('#bravo').classList.add('on'); setTimeout(() => $('#bravo').classList.remove('on'), 2400);
 }
 function updateStar() { $('#btn-star').classList.toggle('on', starOn); }
 
@@ -363,6 +383,7 @@ canvas.addEventListener('pointerdown', e => {
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   undoStack.push(strokes.slice()); if (undoStack.length > 60) undoStack.shift();
   redoStack = [];
+  guide.stop(guideSvg);
   drawing = {id:e.pointerId, stroke:{tool, color, width:SIZES[sizeIdx], points:[toPage(e)]}};
   strokes.push(drawing.stroke);
   drawStroke(drawing.stroke);
@@ -380,7 +401,7 @@ canvas.addEventListener('pointermove', e => {
   if (s.points.length > n0) drawStroke(s, n0);
 });
 function endPointer(e) {
-  if (drawing && e.pointerId === drawing.id) { drawing = null; queueSave(); }
+  if (drawing && e.pointerId === drawing.id) { drawing = null; queueSave(); checkTraced(); }
 }
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
@@ -751,7 +772,7 @@ function openRadial(cx,cy){
   document.body.appendChild(radialEl);
 }
 document.addEventListener('pointerdown',e=>{
-  if(currentView!=='page' || e.target.closest('button,#dock,#topbar,#ptop')) return;
+  if(currentView!=='page' || guidePaths.length || e.target.closest('button,#dock,#topbar,#ptop')) return;
   if(pencilOnly && e.pointerType!=='pen') return; // pencil mode: only pen hold opens menu, hand never
   if(!pencilOnly && e.pointerType==='pen') return; // finger mode: pen writing never opens menu
   clearTimeout(radialTimer);

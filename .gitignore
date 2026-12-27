@@ -5,6 +5,8 @@ assets/thumbs/*
 !assets/pages/missing/
 !assets/thumbs/alphabet/
 !assets/thumbs/missing/
+!assets/pages/lines/
+!assets/thumbs/lines/
 !**/.gitkeep
 !assets/pages/.htaccess
 *.zip

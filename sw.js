@@ -3,9 +3,9 @@
 // - Versioned css/js: from the tablet if present. New versions have a new address.
 // - The app page itself: from the server, or the saved copy if the server is slow or offline.
 // - api.php: never touched here.
-const SHELL = 'sara-shell-v44', IMAGES = 'sara-pages';
+const SHELL = 'sara-shell-v45', IMAGES = 'sara-pages';
 const FILES = ['./colour/','./colour/colour.css?v=4','./colour/colour.js?v=4','./colour/glyphs.js?v=3',
-  './assets/app.css?v=41','./assets/app.js?v=41','./assets/say.js?v=3','./assets/icons/icon-192.png','./manifest.json'];
+  './assets/app.css?v=42','./assets/app.js?v=42','./assets/say.js?v=4','./assets/guide.js?v=1','./assets/guides/lines.json?v=1','./assets/icons/icon-192.png','./manifest.json'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(SHELL).then(c => Promise.allSettled(FILES.map(f => c.add(f)))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
@@ -43,6 +43,6 @@ self.addEventListener('fetch', e => {
   const p = u.pathname;
   if (p.includes('/assets/audio/')) e.respondWith(sound(e.request));
   else if (p.endsWith('/img.php') || p.includes('/colour/pictures/')) e.respondWith(saved(IMAGES, e.request));
-  else if (u.searchParams.has('v') && /\.(css|js)$/.test(p)) e.respondWith(saved(SHELL, e.request));
+  else if (u.searchParams.has('v') && /\.(css|js|json)$/.test(p)) e.respondWith(saved(SHELL, e.request));
   else if (p.endsWith('/') || p.endsWith('/index.php')) e.respondWith(fresh(e.request));
 });

@@ -102,7 +102,7 @@ if (!$user) {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Sara Learn">
-<link rel="stylesheet" href="assets/app.css?v=41">
+<link rel="stylesheet" href="assets/app.css?v=42">
 </head>
 <body>
 <div id="app" data-csrf="<?= htmlspecialchars($csrf) ?>"
@@ -139,6 +139,7 @@ if (!$user) {
     <div id="ptop">
       <button id="btn-pages" class="rb" aria-label="All pages / সব পাতা"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button id="btn-say" class="rb hidden" aria-label="Listen / শোনো"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg></button>
+      <button id="btn-guide" class="rb hidden" aria-label="Show how / দেখাও"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
       <div id="ptitle"><b id="page-title"></b><span id="page-label"></span></div>
       <button id="btn-prev" class="rb" aria-label="Previous page / আগের পাতা"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button id="btn-next" class="rb" aria-label="Next page / পরের পাতা"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -149,6 +150,7 @@ if (!$user) {
           <img id="page-img" alt="Book page" draggable="false">
           <canvas id="draw"></canvas>
         </div>
+        <div id="bravo" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.900 6.300.700-4.700 4.300 1.300 6.300L12 17l-5.600 3.200 1.300-6.300L3 9.600l6.300-.700z"/></svg>সাবাশ!</div>
         <div id="hint" role="status"></div>
         <button id="btn-exitmax" class="rb" aria-label="Leave full screen / ছোট করো"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
       </div>
@@ -180,8 +182,9 @@ if (!$user) {
     <div id="modal-body"></div>
   </div>
 </div>
-<script src="assets/say.js?v=3"></script>
-<script src="assets/app.js?v=41"></script>
+<script src="assets/say.js?v=4"></script>
+<script src="assets/guide.js?v=1"></script>
+<script src="assets/app.js?v=42"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
