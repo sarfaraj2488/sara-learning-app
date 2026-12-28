@@ -36,3 +36,6 @@ To add workbooks, see `ADD-BOOK.md`.
 
 ## Voices
 Most clips in `assets/audio` were made with Google Gemini (voice Sulafat). 93 page clips (most vehicle, rhyme, story and First Lines pages) were made with [elevenlabs.io](https://elevenlabs.io) (voice Snigdha) on its free plan: **non-commercial use only, with credit to ElevenLabs**. Replace them before any paid or advertising use of this app.
+
+## Reading books
+`assets/learn.js` has two books without writing: বাংলা বর্ণ শেখা (51 letters) and Learn ABC (26). `assets/photos` holds one photo per letter, made with ChatGPT for this app; the same photos are on the alphabet and missing-letter pages. For each letter there are three clips: `l-<id>` (letter), `w-<id>` (word) and `<id>` (both).
