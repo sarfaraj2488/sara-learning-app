@@ -113,6 +113,11 @@ function renderShelf() {
     card.innerHTML = `<img draggable="false" src="${learn.cover(k)}" alt=""><h3>${learn.titles[k]}</h3><div class="bn">${k === 'bn' ? 'দেখো আর শোনো' : 'English ABC শেখা'}</div><div class="book-meta"><span>${learn.count[k]} letters অক্ষর</span></div>`;
     card.onclick = () => learn.open(k); shelf.appendChild(card);
   });
+  ['bn','az'].forEach(k => { // matching game: letter to photo
+    const card = document.createElement('button'); card.className = 'book-card'; card.style.setProperty('--c', '#0066cc');
+    card.innerHTML = `<img draggable="false" src="${learn.cover('match-' + k)}" alt=""><h3>${match.titles[k]}</h3><div class="bn">${k === 'bn' ? 'দাগ টেনে ছবির সঙ্গে মেলাও' : 'ABC ছবির সঙ্গে মেলাও'}</div><div class="book-meta"><span>${learn.count[k]} letters অক্ষর</span></div>`;
+    card.onclick = () => match.open(k); shelf.appendChild(card);
+  });
   [['practice-blank','Practice Blank','অনুশীলন খালি পৃষ্ঠা','📄','#f59e0b'],['practice-fourline','Practice 4-Line English','চার লাইন ইংরেজি খাতা','✏️','#2563eb'],['practice-bengali','Practice Bengali Line','বাংলা লাইন খাতা','ব','#16a34a']].forEach(([id,title,bn,icon,c])=>{
     const card=document.createElement('button'); card.className='book-card'; card.style.setProperty('--c',c);
     card.innerHTML=`<div class="cover">${icon}</div><h3>${title}</h3><div class="bn">${bn}</div><div class="book-meta"><span>10 pages পৃষ্ঠা</span><span>Memory ✓</span></div>`;

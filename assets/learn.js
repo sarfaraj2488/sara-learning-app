@@ -39,5 +39,5 @@
   addEventListener('keydown', e => { if (!box.classList.contains('on')) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') go(at + 1); if (e.key === 'ArrowLeft') go(at - 1); });
   function open(kind) { k = kind; let n = 0; try { n = +localStorage.getItem('sara-learn-' + k) || 0; } catch (e) {} at = Math.min(Math.max(0, n), pages() - 1); back = document.activeElement; box.classList.add('on'); draw(); $('.l-close').focus({preventScroll: true}); }
   function close() { say.stop(); box.classList.remove('on'); if (back) back.focus({preventScroll: true}); }
-  window.learn = {open, close, titles: T, count: N, cover: kind => `${base}cover-${kind}.webp${V}`};
+  window.learn = {open, close, titles: T, count: N, words: W, show, photo: (kind, i) => `${base}${kind}-${i}.webp${V}`, cover: kind => `${base}cover-${kind}.webp${V}`};
 })();
