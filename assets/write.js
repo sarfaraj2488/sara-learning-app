@@ -15,9 +15,9 @@
     svg = guide.svg(); svg.setAttribute('viewBox', `0 0 ${S} ${S}`); $('.w-pad').insertBefore(svg, $('.w-ok'));
     const c = $('canvas'); ctx = c.getContext('2d');
     const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * S, (e.clientY - r.top) / r.height * S]; };
-    c.onpointerdown = e => { e.preventDefault(); if (cur) return; guide.stop(svg); try { c.setPointerCapture(e.pointerId); } catch (_) {} cur = {id: e.pointerId, c: col, p: [pt(e)]}; lines.push(cur); draw(); };
+    c.onpointerdown = e => { e.preventDefault(); if (cur) return; clearTimeout(go.t); guide.stop(svg); try { c.setPointerCapture(e.pointerId); } catch (_) {} cur = {id: e.pointerId, c: col, p: [pt(e)]}; lines.push(cur); draw(); };
     c.onpointermove = e => { if (!cur || cur.id !== e.pointerId) return; const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const v of ev.length ? ev : [e]) cur.p.push(pt(v)); draw(); };
-    c.onpointerup = c.onpointercancel = e => { if (!cur || cur.id !== e.pointerId) return; cur = null; check(); };
+    c.onpointerup = c.onpointercancel = e => { if (!cur || cur.id !== e.pointerId) return; cur = null; check(); clearTimeout(go.t); if (!done) go.t = setTimeout(() => box.classList.contains('on') && !cur && !done && loop(), 4000); };
     $('.w-close').onclick = close; $('.w-show').onclick = show; $('.w-prev').onclick = () => go(at - 1); $('.w-next').onclick = () => go(at + 1);
     $('.w-clear').onclick = () => { lines = []; done = false; draw(); };
     box.querySelectorAll('.w-ink').forEach(b => b.onclick = () => { col = b.dataset.c; inks(); }); inks();
@@ -33,13 +33,14 @@
   const quiet = () => localStorage.getItem('sara:sound') === '0';
   function check() {
     if (done || !guide.traced(paths, lines.map(l => l.p), 60).every(Boolean)) return;
-    done = true; $('.w-ok').classList.add('on'); if (window.say && !quiet()) say.play('ok-' + (1 + at % 2)); setTimeout(() => $('.w-ok').classList.remove('on'), 2400);
+    done = true; $('.w-ok').classList.add('on'); if (window.say && !quiet()) say.play('ok-' + (1 + at % 2)); clearTimeout(check.t); check.t = setTimeout(() => $('.w-ok').classList.remove('on'), 2400);
   }
-  function show() { if (window.say) say.play(ids[at]); guide.play(svg, paths); }
+  const loop = () => guide.play(svg, paths, undefined, 1, 3000); // shown again every few seconds until the child starts
+  function show() { clearTimeout(go.t); if (window.say) say.play(ids[at]); loop(); }
   // paths are stored in the letter's own size; move and scale the numbers into the 1000 x 1000 pad
   const place = (d, k, x, y) => { let n = 0; return d.replace(/-?\d+\.?\d*/g, v => (+v * k + (n++ % 2 ? y : x)).toFixed(1)); };
   function go(i) {
-    if (i < 0 || i >= ids.length) return; at = i; lines = []; done = false; $('.w-ok').classList.remove('on');
+    if (i < 0 || i >= ids.length) return; at = i; lines = []; done = false; clearTimeout(check.t); $('.w-ok').classList.remove('on');
     const [name, [w, h], outline, st] = data[ids[at]], k = Math.min(800 / w, 800 / h, 2.1), x = (S - w * k) / 2, y = (S - h * k) / 2;
     paths = st.map(d => place(d, k, x, y));
     const at0 = paths.map(d => d.match(/-?\d+\.?\d*/g).slice(0, 2).map(Number)), shift = at0.map((p, n) => { const s = at0.slice(0, n).filter(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 46).length; return [p[0] + s * 50, p[1]]; });
@@ -47,7 +48,7 @@
     $('.w-name').textContent = name; $('.w-prev').disabled = !at; $('.w-next').disabled = at === ids.length - 1; guide.stop(svg); fit();
     clearTimeout(go.t); go.t = setTimeout(() => box.classList.contains('on') && show(), 450);
   }
-  function close() { clearTimeout(go.t); guide.stop(svg); if (window.say) say.stop(); box.classList.remove('on'); cur = null; if (back) back.focus(); }
+  function close() { clearTimeout(go.t); guide.stop(svg); if (window.say) say.stop(); box.classList.remove('on'); cur = null; if (back) back.focus(); dispatchEvent(new Event('write:close')); }
   let back = null;
   window.write = {
     async open(id, list) { try { await load(); } catch (_) { return false; } if (!data[id]) return false; if (!box) build(); back = document.activeElement; ids = list || Object.keys(data).filter(k => k.slice(0, 2) === id.slice(0, 2)); box.classList.add('on'); go(ids.indexOf(id)); $('.w-show').focus(); return true; },

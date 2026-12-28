@@ -14,6 +14,7 @@ let books = [], state = {books:{}, settings:{}};
 let curBook = null, curPage = 1, strokes = [], undoStack = [], redoStack = [];
 let tool = 'pen', color = '#e53935', sizeIdx = 1, zoom = 1, pan = {x:0,y:0};
 let pencilOnly = false, starOn = false, saveTimer = null, pageAspect = 1.4142;
+const guideSvg = guide.svg(), AGAIN = 3000; let guidePaths = [], guideTimer = 0, modelPlay = null;
 let currentView = 'shelf', catalogEtag = null, catalogSig = '', newBookIds = new Set();
 
 /* ---- Long-press protection: no selection, callout or context menu ---- */
@@ -99,7 +100,7 @@ window.addEventListener('online', () => { setSave('Back online'); refreshCatalog
 window.addEventListener('pageshow', e => { if (e.persisted) refreshCatalog('pageshow'); });
 
 function show(view) {
-  if (view !== 'page') say.stop(); write.close();
+  if (view !== 'page') { say.stop(); clearTimeout(guideTimer); guide.stop(guideSvg); } write.close();
   currentView = view; document.body.classList.toggle('on-page', view === 'page'); $('#dock').classList.remove('open');
   ['shelf','grid','page','draw'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== view));
 }
@@ -313,9 +314,19 @@ async function openPage(id, page) {
   api('lastpage', {body:{book:id, page}}).catch(() => {});
 }
 /* Books with lines to trace: a moving dot shows the way, and a finished page gets its star by itself. */
-const GUIDED = ['lines'], guideData = {}, guideSvg = guide.svg(); let guidePaths = [];
+const GUIDED = ['lines'], guideData = {};
 $('#page-wrap').append(guideSvg);
+// the way is shown again every few seconds; on pages to trace it waits while the child draws and ends with the star
+function guideSoon(ms) {
+  clearTimeout(guideTimer); const at = curBook + curPage;
+  guideTimer = setTimeout(() => {
+    if (currentView !== 'page' || at !== curBook + curPage) return;
+    if (modelPlay) modelPlay(0); else if (guidePaths.length && !drawing && !starOn) guide.play(guideSvg, guidePaths, undefined, 1, AGAIN);
+  }, ms);
+}
+addEventListener('write:close', () => guideSoon(1200));
 async function setGuide(id, page) {
+  clearTimeout(guideTimer); modelPlay = null;
   const wide = GUIDED.includes(id); if (wide !== setGuide.wide) { setGuide.wide = wide; $('#sizes').children[wide ? 3 : 1].click(); } // small hands: a thick line
   guide.stop(guideSvg); guidePaths = []; $('#btn-guide').classList.toggle('hidden', !letterOf(id, page)); $('#bravo').classList.remove('on');
   setModels(id, page);
@@ -323,24 +334,24 @@ async function setGuide(id, page) {
   try { guideData[id] ??= await fetch(`assets/guides/${id}.json?v=1`).then(r => r.json()); } catch(e) { return; }
   if (curBook !== id || curPage !== page) return;
   guidePaths = guideData[id][page] || []; $('#btn-guide').classList.toggle('hidden', !guidePaths.length);
-  setTimeout(() => { if (curBook === id && curPage === page && !drawing && !strokes.length) guide.play(guideSvg, guidePaths); }, 700);
+  guideSoon(700);
 }
 // letter pages of the alphabet and missing-letter books: a big letter that shows how to write it
 const letterOf = (id, p) => (id === 'alphabet' || id === 'missing') ? say.clips(id, p).filter(c => /^(az|bn)-\d+$/.test(c))[0] || '' : '';
-$('#btn-guide').onclick = () => { const l = letterOf(curBook, curPage); l ? write.open(l) : guide.play(guideSvg, guidePaths); };
+$('#btn-guide').onclick = () => { const l = letterOf(curBook, curPage); clearTimeout(guideTimer); l ? write.open(l) : guide.play(guideSvg, guidePaths, undefined, 1, AGAIN); };
 // alphabet pages: the first box is a finished letter; a tap writes it there, so the child can copy it
 const models = document.createElement('div'); models.id = 'models'; $('#page-wrap').append(models); let modelData = null;
 async function setModels(id, page) {
-  clearTimeout(setModels.t); models.replaceChildren(); const letter = id === 'alphabet' && letterOf(id, page); if (!letter) return;
+  models.replaceChildren(); const letter = id === 'alphabet' && letterOf(id, page); if (!letter) return;
   let all; try { modelData ??= await fetch('assets/guides/models.json?v=1').then(r => r.json()); all = await write.load(); } catch(e) { return; }
   const m = modelData.pages[page]; if (curBook !== id || curPage !== page || !m || !all[m[0]]) return;
-  const playRow = r => guide.play(guideSvg, all[m[0]][3].map(d => write.place(d, m[1], m[2], m[3][r])), '#ff9500', m[1]);
+  const playRow = r => guide.play(guideSvg, all[m[0]][3].map(d => write.place(d, m[1], m[2], m[3][r])), '#ff9500', m[1], AGAIN); modelPlay = playRow;
   models.replaceChildren(...modelData.cells.map(([x, y, w, h], r) => {
     const b = document.createElement('button'); b.style.cssText = `left:${x/11.5}%;top:${y/16.28}%;width:${w/11.5}%;height:${h/16.28}%`; b.setAttribute('aria-label', 'Show how / লেখা দেখাও');
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
-    b.onclick = () => { clearTimeout(setModels.t); if (soundOn) say.play([letter]); playRow(r); }; return b;
+    b.onclick = () => { clearTimeout(guideTimer); if (soundOn) say.play([letter]); playRow(r); }; return b;
   }));
-  setModels.t = setTimeout(() => { if (curBook === id && curPage === page && !drawing && !strokes.length) playRow(0); }, 900);
+  guideSoon(900);
 }
 function checkTraced() {
   if (!guidePaths.length || starOn) return;
@@ -348,7 +359,7 @@ function checkTraced() {
   if (!guide.traced(guidePaths, lines).every(Boolean)) return;
   $('#btn-star').click(); $('#bravo').classList.add('on'); setTimeout(() => $('#bravo').classList.remove('on'), 2400);
 }
-function updateStar() { $('#btn-star').classList.toggle('on', starOn); }
+function updateStar() { $('#btn-star').classList.toggle('on', starOn); if (starOn && guidePaths.length) { clearTimeout(guideTimer); guide.stop(guideSvg); } }
 
 /* Pointer drawing: Apple Pencil (pen) with pressure, finger, mouse. */
 let drawing = null, pinch = null;
@@ -400,7 +411,7 @@ canvas.addEventListener('pointerdown', e => {
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   undoStack.push(strokes.slice()); if (undoStack.length > 60) undoStack.shift();
   redoStack = [];
-  if (guidePaths.length) guide.stop(guideSvg);
+  if (guidePaths.length) { clearTimeout(guideTimer); guide.stop(guideSvg); }
   drawing = {id:e.pointerId, stroke:{tool, color, width:SIZES[sizeIdx], points:[toPage(e)]}};
   strokes.push(drawing.stroke);
   drawStroke(drawing.stroke);
@@ -418,7 +429,7 @@ canvas.addEventListener('pointermove', e => {
   if (s.points.length > n0) drawStroke(s, n0);
 });
 function endPointer(e) {
-  if (drawing && e.pointerId === drawing.id) { drawing = null; queueSave(); checkTraced(); }
+  if (drawing && e.pointerId === drawing.id) { drawing = null; queueSave(); checkTraced(); if (guidePaths.length && !starOn) guideSoon(4000); }
 }
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);

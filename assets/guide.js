@@ -6,9 +6,10 @@
   window.guide = {
     svg() { const s = el('svg', {viewBox: '0 0 1150 1628', 'aria-hidden': 'true'}); s.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; return s; },
     stop(svg) { run++; svg.replaceChildren(); },
-    async play(svg, paths, colour = '#ff9500', small = 1) { // small: size of a little letter against a full page line
-      const my = ++run; svg.replaceChildren();
-      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    async play(svg, paths, colour = '#ff9500', small = 1, again = 0) { // small: size of a little letter against a full page line; again: play once more after this pause (ms), until stop()
+      const my = ++run, calm = matchMedia('(prefers-reduced-motion: reduce)').matches; if (!paths.length) return;
+      do {
+      svg.replaceChildren();
       for (const d of paths) {
         const line = el('path', {d, fill: 'none', stroke: colour, 'stroke-width': Math.max(10, 16 * small), 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: .85});
         const dot = el('circle', {r: Math.max(15, 30 * small), fill: colour, stroke: '#fff', 'stroke-width': Math.max(4, 7 * small)}); svg.append(line, dot);
@@ -17,7 +18,9 @@
           line.style.strokeDashoffset = len * (1 - k); dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y); k < 1 ? requestAnimationFrame(step) : done(); }; requestAnimationFrame(step); });
         if (my !== run) return; await new Promise(r => setTimeout(r, calm ? 700 : 260)); if (my !== run) return; dot.remove();
       }
-      await new Promise(r => setTimeout(r, 900)); if (my === run) svg.replaceChildren();
+      await new Promise(r => setTimeout(r, 900)); if (my !== run) return; svg.replaceChildren();
+      if (again && !calm) await new Promise(r => setTimeout(r, again));
+      } while (again && !calm && my === run);
     },
     // strokes: [[[x,y],...],...] in page units. Returns how many of the paths are well covered.
     traced(paths, strokes, near = 46) {
