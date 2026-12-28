@@ -329,7 +329,7 @@ async function setGuide(id, page) {
   clearTimeout(guideTimer); modelPlay = null;
   const wide = GUIDED.includes(id); if (wide !== setGuide.wide) { setGuide.wide = wide; $('#sizes').children[wide ? 3 : 1].click(); } // small hands: a thick line
   guide.stop(guideSvg); guidePaths = []; $('#btn-guide').classList.toggle('hidden', !letterOf(id, page)); $('#bravo').classList.remove('on');
-  setModels(id, page);
+  setHeads(id, page); setModels(id, page);
   if (!wide) return;
   try { guideData[id] ??= await fetch(`assets/guides/${id}.json?v=1`).then(r => r.json()); } catch(e) { return; }
   if (curBook !== id || curPage !== page) return;
@@ -341,6 +341,16 @@ const letterOf = (id, p) => (id === 'alphabet' || id === 'missing') ? say.clips(
 $('#btn-guide').onclick = () => { const l = letterOf(curBook, curPage); clearTimeout(guideTimer); l ? write.open(l) : guide.play(guideSvg, guidePaths, undefined, 1, AGAIN); };
 // alphabet pages: the first box is a finished letter; a tap writes it there, so the child can copy it
 const models = document.createElement('div'); models.id = 'models'; $('#page-wrap').append(models); let modelData = null;
+// the card on top of a letter page: the letter side says only the letter, the picture side says letter and word
+const heads = document.createElement('div'); heads.id = 'heads'; $('#page-wrap').append(heads);
+function setHeads(id, page) {
+  heads.replaceChildren(); const letter = letterOf(id, page); if (!letter) return;
+  heads.replaceChildren(...[['l-' + letter, 'Letter only / শুধু অক্ষর'], [letter, 'Letter and word / অক্ষর ও শব্দ']].map(([clip, label]) => {
+    const b = document.createElement('button'); b.setAttribute('aria-label', label);
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg>';
+    b.onclick = () => { say.play(clip); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }; return b;
+  }));
+}
 async function setModels(id, page) {
   models.replaceChildren(); const letter = id === 'alphabet' && letterOf(id, page); if (!letter) return;
   let all; try { modelData ??= await fetch('assets/guides/models.json?v=2').then(r => r.json()); all = await write.load(); } catch(e) { return; }

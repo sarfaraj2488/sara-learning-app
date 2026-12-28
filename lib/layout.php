@@ -13,7 +13,7 @@ function sara_head(string $title): void {
         . '<meta name="mobile-web-app-capable" content="yes">'
         . '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
         . '<meta name="apple-mobile-web-app-title" content="Sara Learn">'
-        . '<link rel="stylesheet" href="assets/app.css?v=44">'
+        . '<link rel="stylesheet" href="assets/app.css?v=45">'
         . '</head><body class="auth-body">';
 }
 function sara_foot(): void {

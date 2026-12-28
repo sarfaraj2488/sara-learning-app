@@ -246,3 +246,12 @@ input[type=color]{width:58px;height:58px;border:0;background:none}
 #models button{position:absolute;margin:0;padding:0;border:0;background:none;border-radius:8%/10%;pointer-events:auto;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 #models button:focus-visible{outline:3px solid #0066cc}
 #models svg{position:absolute;right:1.5%;bottom:2%;width:13%;aspect-ratio:1;fill:#fff;background:#0066cc;border-radius:50%;padding:2.500%;box-sizing:border-box}
+
+/* top card of the letter pages: left says the letter, right says letter and word; the loudspeaker shows where to tap */
+#heads{position:absolute;inset:0;pointer-events:none}
+#heads button{position:absolute;top:4.23%;height:17.82%;left:6.17%;width:25.4%;margin:0;padding:0;border:0;background:none;border-radius:14px;pointer-events:auto;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+#heads button+button{left:32%;width:61.8%}
+#heads button:focus-visible{outline:3px solid #0066cc}
+#heads svg{position:absolute;left:5%;bottom:6%;height:21%;aspect-ratio:1;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;background:#0066cc;border-radius:50%;padding:1.2% ;box-sizing:border-box}
+#heads button+button svg{left:auto;right:2%}
+#heads .on{animation:tapped .7s}@keyframes tapped{from{background:rgba(0,102,204,.22)}}@media (prefers-reduced-motion:reduce){#heads .on{animation:none}}
