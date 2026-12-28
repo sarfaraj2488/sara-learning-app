@@ -1,10 +1,10 @@
 /* Spoken letters and words (assets/audio/<id>.mp3). One player for the whole app; a tap starts it, as iPad requires. */
 (() => {
   const base = document.currentScript.src.replace(/say\.js.*$/, 'audio/'), VERSION = 5, player = new Audio();
-  const NEWER = {'l-bn-5': 6, 'l-bn-6': 6, 'l-bn-27': 6, 'l-bn-45': 6, 'l-bn-46': 6}; // clips replaced later: only these are fetched again
+  const NEWER = {'l-bn-5': 6, 'l-bn-6': 6, 'l-bn-27': 6, 'l-bn-45': 6, 'l-bn-46': 6, 'bn-50': 6, 'w-bn-50': 6}; // clips replaced later: only these are fetched again
   const PAGES = {animals: ['an', 26], body: ['bo', 18], colours: ['co', 20], 'days-months': ['dm', 29], family: ['fa', 26], food: ['fo', 26], nature: ['na', 26], 'numbers-11-20': ['nt', 24], rhymes: ['rh', 32], shan: ['sh', 9], vehicles: ['ve', 26]};
   // clips not recorded yet (tools/page_lines_todo.json); a page without any clip hides its speaker button
-  const LATER = new Set('an-20 co-12 dm-8 dm-13 dm-17 dm-28 fa-1 sh-3 sh-4 sh-5 sh-7 al-1 al-3 al-16 al-56 al-83 al-84 al-85 al-86 mi-1 mi-83 mi-84 mi-85 mi-86 mi-87 mi-88 nu-1 nu-3 nu-14 nu-15 nu-16 nu-17 nu-18 nu-19'.split(' '));
+  const LATER = new Set('co-12 dm-8 sh-7'.split(' '));
   // charts and number pages can be read out with the letter and number clips we already have
   const run = (k, a, b) => Array.from({length: b - a + 1}, (_, i) => `${k}-${a + i}`), ten = [...run('bnum', 1, 10), ...run('num', 1, 10)];
   const STAND_IN = {'al-3': run('bn', 1, 12), 'al-16': run('bn', 13, 51), 'al-56': run('az', 1, 26), 'nu-3': ten, 'nu-18': ten, 'al-86': ['ok-1'], 'mi-88': ['ok-1'], 'nu-19': ['ok-1']};
