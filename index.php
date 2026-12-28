@@ -183,7 +183,7 @@ if (!$user) {
   </div>
 </div>
 <script src="assets/say.js?v=7"></script>
-<script src="assets/guide.js?v=3"></script>
+<script src="assets/guide.js?v=4"></script>
 <script src="assets/write.js?v=6"></script>
 <script src="assets/app.js?v=48"></script>
 <script>

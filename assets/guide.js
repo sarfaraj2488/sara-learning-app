@@ -13,10 +13,10 @@
       for (const d of paths) {
         const line = el('path', {d, fill: 'none', stroke: colour, 'stroke-width': Math.max(10, 16 * small), 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: .85});
         const dot = el('circle', {r: Math.max(15, 30 * small), fill: colour, stroke: '#fff', 'stroke-width': Math.max(4, 7 * small)}); svg.append(line, dot);
-        const len = line.getTotalLength(), ms = calm ? 1 : Math.max(900, Math.min(5200, len * 2.1 / small)); line.style.strokeDasharray = len; let t0;
+        const len = line.getTotalLength(), ms = calm ? 1 : Math.max(1400, Math.min(7800, len * 3.2 / small)); line.style.strokeDasharray = len; let t0;
         await new Promise(done => { const step = t => { if (my !== run) return done(); t0 ??= t; const k = Math.min(1, (t - t0) / ms), p = line.getPointAtLength(len * k);
           line.style.strokeDashoffset = len * (1 - k); dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y); k < 1 ? requestAnimationFrame(step) : done(); }; requestAnimationFrame(step); });
-        if (my !== run) return; await new Promise(r => setTimeout(r, calm ? 700 : 260)); if (my !== run) return; dot.remove();
+        if (my !== run) return; await new Promise(r => setTimeout(r, calm ? 700 : 450)); if (my !== run) return; dot.remove();
       }
       await new Promise(r => setTimeout(r, 900)); if (my !== run) return; svg.replaceChildren();
       if (again && !calm) await new Promise(r => setTimeout(r, again));
