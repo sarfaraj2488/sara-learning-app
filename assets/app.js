@@ -99,7 +99,7 @@ window.addEventListener('online', () => { setSave('Back online'); refreshCatalog
 window.addEventListener('pageshow', e => { if (e.persisted) refreshCatalog('pageshow'); });
 
 function show(view) {
-  if (view !== 'page') say.stop();
+  if (view !== 'page') say.stop(); write.close();
   currentView = view; document.body.classList.toggle('on-page', view === 'page'); $('#dock').classList.remove('open');
   ['shelf','grid','page','draw'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== view));
 }
@@ -317,14 +317,16 @@ const GUIDED = ['lines'], guideData = {}, guideSvg = guide.svg(); let guidePaths
 $('#page-wrap').append(guideSvg);
 async function setGuide(id, page) {
   const wide = GUIDED.includes(id); if (wide !== setGuide.wide) { setGuide.wide = wide; $('#sizes').children[wide ? 3 : 1].click(); } // small hands: a thick line
-  guide.stop(guideSvg); guidePaths = []; $('#btn-guide').classList.add('hidden'); $('#bravo').classList.remove('on');
+  guide.stop(guideSvg); guidePaths = []; $('#btn-guide').classList.toggle('hidden', !letterOf(id, page)); $('#bravo').classList.remove('on');
   if (!wide) return;
   try { guideData[id] ??= await fetch(`assets/guides/${id}.json?v=1`).then(r => r.json()); } catch(e) { return; }
   if (curBook !== id || curPage !== page) return;
   guidePaths = guideData[id][page] || []; $('#btn-guide').classList.toggle('hidden', !guidePaths.length);
   setTimeout(() => { if (curBook === id && curPage === page && !drawing && !strokes.length) guide.play(guideSvg, guidePaths); }, 700);
 }
-$('#btn-guide').onclick = () => guide.play(guideSvg, guidePaths);
+// letter pages of the alphabet and missing-letter books: a big letter that shows how to write it
+const letterOf = (id, p) => (id === 'alphabet' || id === 'missing') ? say.clips(id, p).filter(c => /^(az|bn)-\d+$/.test(c))[0] || '' : '';
+$('#btn-guide').onclick = () => { const l = letterOf(curBook, curPage); l ? write.open(l) : guide.play(guideSvg, guidePaths); };
 function checkTraced() {
   if (!guidePaths.length || starOn) return;
   const lines = strokes.filter(s => s.tool !== 'eraser').map(s => s.points.map(p => [p[0] * 1150, p[1] * 1628]));
