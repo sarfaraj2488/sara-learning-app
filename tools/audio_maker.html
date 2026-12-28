@@ -4,8 +4,8 @@
 <script>
 const apiKey="";
 const HOW="Speak like a warm, cheerful kindergarten teacher reading a picture book to a 4-year-old child. Natural, gentle, normal speaking pace, clear words, a short pause at each new line. Say Bengali lines in natural standard Bengali and English lines in clear English. Read exactly these lines and nothing else:\n";
-const SRC="https://raw.githubusercontent.com/sarfaraj2488/sara-learning-app/main/tools/page_lines.json";
-let J=[],FILE=6;const out={},sent={},$=i=>document.getElementById(i),wait=t=>new Promise(r=>setTimeout(r,t));let busy=false;
+const SRC="https://raw.githubusercontent.com/sarfaraj2488/sara-learning-app/main/tools/page_lines_todo.json";
+let J=[],FILE=6;const out={},sent={},$=i=>document.getElementById(i),wait=t=>new Promise(r=>setTimeout(r,t));let busy=false,no=0;
 const log=t=>{$("log").textContent=(t+"\n"+$("log").textContent).slice(0,2500)};
 const stat=t=>{$("st").textContent=(t||"working")+" "+Object.keys(out).length+" of "+J.length};
 const ask=(m,b)=>fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent?key="+apiKey,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
@@ -15,10 +15,10 @@ async function one([id,L]){
   const t=L.join("\n");
   for(let n=0;n<8;n++){try{
     const r=await ask("gemini-2.5-flash-preview-tts",{contents:[{parts:[{text:HOW+t}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Sulafat"}}}},model:"gemini-2.5-flash-preview-tts"});
-    if(!r.ok){log(id+" http "+r.status);await wait(Math.min(60000,3000*2**n));continue}
+    if(!r.ok){log(id+" http "+r.status);if(r.status==401&&++no>3)return;await wait(Math.min(60000,3000*2**n));continue}
     const d=(await r.json()).candidates?.[0]?.content?.parts?.find(q=>q.inlineData)?.inlineData;
-    if(d){const h=await hear(d);out[id]=[d.mimeType,L.join(" ")+" | "+h.replace(/[\t\n]/g," "),d.data];stat();return}log(id+" empty")}catch(e){log(id+" "+e.message)}await wait(2000)}
+    if(d){no=0;const h=await hear(d);out[id]=[d.mimeType,L.join(" ")+" | "+h.replace(/[\t\n]/g," "),d.data];stat();return}log(id+" empty")}catch(e){log(id+" "+e.message)}await wait(2000)}
   log(id+" FAILED")}
-$("go").onclick=async()=>{if(busy)return;busy=true;try{if(!J.length)J=await(await fetch(SRC)).json()}catch(e){log("list "+e.message);busy=false;return}stat();const q=J.filter(j=>!out[j[0]]);await Promise.all([0,1,2,3].map(async()=>{while(q.length)await one(q.shift())}));busy=false;stat("finished")};
+$("go").onclick=async()=>{if(busy)return;busy=true;try{if(!J.length)J=await(await fetch(SRC)).json()}catch(e){log("list "+e.message);busy=false;return}stat();const q=J.filter(j=>!out[j[0]]);await Promise.all([0].map(async()=>{while(q.length&&no<4)await one(q.shift())}));busy=false;stat(no>3?"stopped, limit reached":"finished");no=0};
 $("dl").onclick=()=>{const k=Object.keys(out).filter(i=>!sent[i]);if(!k.length)return;const b=new Blob(k.map(i=>i+"\t"+out[i].join("\t")+"\n"),{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="sara-audio-"+FILE+++".txt";document.body.append(a);a.click();k.forEach(i=>{sent[i]=1;out[i]=[1]})};
 </script></body></html>
