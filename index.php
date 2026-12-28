@@ -184,7 +184,7 @@ if (!$user) {
 </div>
 <script src="assets/say.js?v=6"></script>
 <script src="assets/guide.js?v=1"></script>
-<script src="assets/write.js?v=2"></script>
+<script src="assets/write.js?v=3"></script>
 <script src="assets/app.js?v=43"></script>
 <script>
 if ('serviceWorker' in navigator) {
