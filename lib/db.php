@@ -111,7 +111,7 @@ function sara_books(): array {
     foreach ($books as &$b) {
         unset($b['sort']);
         // Changes only when page files change, so tablets re-download a book only then.
-        $b['v'] = (int)@filemtime(sara_root() . '/assets/pages/' . $b['id'] . '/001.webp');
+        $b['v'] = max((int)@filemtime(sara_root() . '/assets/pages/' . $b['id'] . '/001.webp'), (int)@filemtime(sara_root() . '/assets/pages/' . $b['id']));
     }
     return $books;
 }

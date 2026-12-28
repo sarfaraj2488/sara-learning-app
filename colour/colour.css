@@ -1,8 +1,9 @@
+@font-face{font-family:SaraFour;font-weight:100 500;font-display:swap;unicode-range:U+985-988;src:url(../assets/fonts/baloo-four-400.woff2) format('woff2')}@font-face{font-family:SaraFour;font-weight:600 900;font-display:swap;unicode-range:U+985-988;src:url(../assets/fonts/baloo-four-600.woff2) format('woff2')} /* অ আ ই ঈ look the same everywhere */
 /* Simple, quiet look: grey page, white rounded cards, thin blue icons. The picture and the colours stand out. */
 :root{--ink:#1c1c1e;--accent:#0066cc;--bg:#f2f2f7;--card:#fff;--line:#d1d1d6;--fill:#e3e3e8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Kohinoor Bangla","Noto Sans Bengali","Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:SaraFour,-apple-system,BlinkMacSystemFont,"Kohinoor Bangla","Noto Sans Bengali","Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
 button,a{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-decoration:none}
 button svg,a.btn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn{width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;flex:none}

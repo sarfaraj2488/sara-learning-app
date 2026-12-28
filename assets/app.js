@@ -318,6 +318,7 @@ $('#page-wrap').append(guideSvg);
 async function setGuide(id, page) {
   const wide = GUIDED.includes(id); if (wide !== setGuide.wide) { setGuide.wide = wide; $('#sizes').children[wide ? 3 : 1].click(); } // small hands: a thick line
   guide.stop(guideSvg); guidePaths = []; $('#btn-guide').classList.toggle('hidden', !letterOf(id, page)); $('#bravo').classList.remove('on');
+  setModels(id, page);
   if (!wide) return;
   try { guideData[id] ??= await fetch(`assets/guides/${id}.json?v=1`).then(r => r.json()); } catch(e) { return; }
   if (curBook !== id || curPage !== page) return;
@@ -327,6 +328,20 @@ async function setGuide(id, page) {
 // letter pages of the alphabet and missing-letter books: a big letter that shows how to write it
 const letterOf = (id, p) => (id === 'alphabet' || id === 'missing') ? say.clips(id, p).filter(c => /^(az|bn)-\d+$/.test(c))[0] || '' : '';
 $('#btn-guide').onclick = () => { const l = letterOf(curBook, curPage); l ? write.open(l) : guide.play(guideSvg, guidePaths); };
+// alphabet pages: the first box is a finished letter; a tap writes it there, so the child can copy it
+const models = document.createElement('div'); models.id = 'models'; $('#page-wrap').append(models); let modelData = null;
+async function setModels(id, page) {
+  clearTimeout(setModels.t); models.replaceChildren(); const letter = id === 'alphabet' && letterOf(id, page); if (!letter) return;
+  let all; try { modelData ??= await fetch('assets/guides/models.json?v=1').then(r => r.json()); all = await write.load(); } catch(e) { return; }
+  const m = modelData.pages[page]; if (curBook !== id || curPage !== page || !m || !all[m[0]]) return;
+  const playRow = r => guide.play(guideSvg, all[m[0]][3].map(d => write.place(d, m[1], m[2], m[3][r])), '#ff9500', m[1]);
+  models.replaceChildren(...modelData.cells.map(([x, y, w, h], r) => {
+    const b = document.createElement('button'); b.style.cssText = `left:${x/11.5}%;top:${y/16.28}%;width:${w/11.5}%;height:${h/16.28}%`; b.setAttribute('aria-label', 'Show how / লেখা দেখাও');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
+    b.onclick = () => { clearTimeout(setModels.t); if (soundOn) say.play([letter]); playRow(r); }; return b;
+  }));
+  setModels.t = setTimeout(() => { if (curBook === id && curPage === page && !drawing && !strokes.length) playRow(0); }, 900);
+}
 function checkTraced() {
   if (!guidePaths.length || starOn) return;
   const lines = strokes.filter(s => s.tool !== 'eraser').map(s => s.points.map(p => [p[0] * 1150, p[1] * 1628]));
@@ -385,7 +400,7 @@ canvas.addEventListener('pointerdown', e => {
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   undoStack.push(strokes.slice()); if (undoStack.length > 60) undoStack.shift();
   redoStack = [];
-  guide.stop(guideSvg);
+  if (guidePaths.length) guide.stop(guideSvg);
   drawing = {id:e.pointerId, stroke:{tool, color, width:SIZES[sizeIdx], points:[toPage(e)]}};
   strokes.push(drawing.stroke);
   drawStroke(drawing.stroke);
@@ -837,7 +852,7 @@ function openDrawImage(i){ drawIdx=i; const em=DRAW[drawLevel][i];
     const ph=document.createElement('button'); ph.className='pill primary'; ph.textContent='📸 Share Painting';
     ph.onclick=()=>{ const cv=$('#draw-canvas'),out=document.createElement('canvas'); out.width=cv.width; out.height=cv.height;
       const o=out.getContext('2d'); o.fillStyle='#fffdf4'; o.fillRect(0,0,out.width,out.height);
-      o.font=`${out.height*0.62}px serif`; o.textAlign='center'; o.globalAlpha=0.16; o.fillText(DRAW[drawLevel][drawIdx],out.width/2,out.height*0.72); o.globalAlpha=1; o.drawImage(cv,0,0);
+      o.font=`${out.height*0.62}px SaraFour,serif`; o.textAlign='center'; o.globalAlpha=0.16; o.fillText(DRAW[drawLevel][drawIdx],out.width/2,out.height*0.72); o.globalAlpha=1; o.drawImage(cv,0,0);
       out.toBlob(async blob=>{ const file=new File([blob],'sara-painting.png',{type:'image/png'});
         if(navigator.canShare&&navigator.canShare({files:[file]})){ try{await navigator.share({files:[file],title:'Sara Painting'});return;}catch(e){} }
         const a=document.createElement('a'); a.download='sara-painting.png'; a.href=URL.createObjectURL(blob); a.click(); }); };

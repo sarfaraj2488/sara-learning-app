@@ -1,9 +1,10 @@
+@font-face{font-family:SaraFour;font-weight:100 500;font-display:swap;unicode-range:U+985-988;src:url(fonts/baloo-four-400.woff2) format('woff2')}@font-face{font-family:SaraFour;font-weight:600 900;font-display:swap;unicode-range:U+985-988;src:url(fonts/baloo-four-600.woff2) format('woff2')} /* অ আ ই ঈ look the same everywhere */
 /* Sara Learning App: simple, quiet look shared with the colouring studio. Grey page, white rounded cards,
    thin blue icons. The page is as large as the screen allows; tools sit beside it (wide) or under it (tall). */
 :root{--ink:#1c1c1e;--dim:#636366;--accent:#0066cc;--bg:#f2f2f7;--card:#fff;--line:#d1d1d6;--fill:#e3e3e8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%}
-body{font-family:-apple-system,BlinkMacSystemFont,"Kohinoor Bangla","Noto Sans Bengali","Segoe UI",Roboto,system-ui,sans-serif;
+body{font-family:SaraFour,-apple-system,BlinkMacSystemFont,"Kohinoor Bangla","Noto Sans Bengali","Segoe UI",Roboto,system-ui,sans-serif;
   color:var(--ink);background:var(--bg);overscroll-behavior:none;-webkit-touch-callout:none}
 body,.view,#topbar,#dock,.book-card,.thumb,.tool,.swatch,.size-btn,.pill,.rb,img,canvas,button,label{
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -243,3 +244,9 @@ input[type=color]{width:58px;height:58px;border:0;background:none}
 #bravo{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:rgba(255,255,255,.6);font-size:44px;font-weight:700;color:#8a5a00;border-radius:12px}
 #bravo.on{display:flex;animation:bravo .4s}#bravo svg{width:170px;fill:#ffd23f;stroke:#e0a100;stroke-width:1}
 @keyframes bravo{from{transform:scale(.7);opacity:0}}@media (prefers-reduced-motion:reduce){#bravo.on{animation:none}}
+
+/* first box on the alphabet pages: tap to see the letter being written */
+#models{position:absolute;inset:0;pointer-events:none}
+#models button{position:absolute;margin:0;padding:0;border:0;background:none;border-radius:8%/10%;pointer-events:auto;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+#models button:focus-visible{outline:3px solid #0066cc}
+#models svg{position:absolute;right:1.5%;bottom:2%;width:13%;aspect-ratio:1;fill:#fff;background:#0066cc;border-radius:50%;padding:2.500%;box-sizing:border-box}

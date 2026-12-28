@@ -11,9 +11,8 @@ for i in L:
         n=max(4,round(l/11));P.append(smooth([tuple(x) for x in q[np.linspace(0,len(q)-1,n).round().astype(int)]]))
     if i in DOT: x,y=DOT[i];P.append(f'M{x-7} {y} L{x+7} {y}')
     L[i][3]=P
-# these four are drawn from their strokes: an empty outline means the pad shows the strokes thick and grey
-for i,v in json.load(open('/home/claude/work/repo/tools/letters/four.json'))[1].items(): L[i][1:]=v[1:]
 A='/home/claude/work/repo/assets/';json.dump(L,open(A+'guides/letters.json','w'),ensure_ascii=False,separators=(',',':'))
+__import__('subprocess').run([sys.executable,'/home/claude/work/repo/tools/letters/baloo_four.py','/home/claude/work/node_modules'],check=True); L=json.load(open(A+'guides/letters.json')) # the four letters in their Baloo shape
 col=['#e53935','#1e6fe0','#fb8c00','#7e3fbf']
 def sv(v):
     n,(w,h),o,P=v;s='';used=[]
