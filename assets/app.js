@@ -343,7 +343,7 @@ $('#btn-guide').onclick = () => { const l = letterOf(curBook, curPage); clearTim
 const models = document.createElement('div'); models.id = 'models'; $('#page-wrap').append(models); let modelData = null;
 async function setModels(id, page) {
   models.replaceChildren(); const letter = id === 'alphabet' && letterOf(id, page); if (!letter) return;
-  let all; try { modelData ??= await fetch('assets/guides/models.json?v=1').then(r => r.json()); all = await write.load(); } catch(e) { return; }
+  let all; try { modelData ??= await fetch('assets/guides/models.json?v=2').then(r => r.json()); all = await write.load(); } catch(e) { return; }
   const m = modelData.pages[page]; if (curBook !== id || curPage !== page || !m || !all[m[0]]) return;
   const playRow = r => guide.play(guideSvg, all[m[0]][3].map(d => write.place(d, m[1], m[2], m[3][r])), '#ff9500', m[1], AGAIN); modelPlay = playRow;
   models.replaceChildren(...modelData.cells.map(([x, y, w, h], r) => {

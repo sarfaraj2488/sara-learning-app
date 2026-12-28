@@ -92,7 +92,7 @@ def model(g,color): # first box of a row: the finished letter, with a numbered d
     ch=g[1]; dots(ch,46); a,_=_h[(ch,'sk')]; H,Wd=a.shape; dy,dx=lift(ch) if g in EN else (0,0)
     if ch in SIGN: Wd,H=HOW[g[0]][1]; s=f'<path d="{HOW[g[0]][2]}" fill="{color}"/>'
     else: d=np.zeros((H,Wd,4),'uint8'); d[...,:3]=[int(color[i:i+2],16) for i in (1,3,5)]; d[...,3]=np.where(a,255,0); b=io.BytesIO(); Image.fromarray(d).save(b,'PNG'); s=f'<image href="data:image/png;base64,{base64.b64encode(b.getvalue()).decode()}" width="{Wd}" height="{H}"/>'
-    u=[]; q=10.5/min(.78*206/(H+20),.88*267/(Wd+20)) # the numbers stay the same size on the page
+    u=[]; q=10.5/min(.78*206/(H+20),.88*323/(Wd+20)) # the numbers stay the same size on the page
     for i,p in enumerate(HOW[g[0]][3]):
         x,y=map(float,re.findall(r'-?\d+\.?\d*',p)[:2]); X=x+2.1*q*sum(abs(x-m)+abs(y-n)<2*q for m,n in u); u.append((x,y)); X+=dx; Y=y+dy
         s+=f'<circle cx="{X}" cy="{Y}" r="{q}" fill="#fff" stroke="#1c2b52" stroke-width="{q*.16}"/><text x="{X}" y="{Y+q*.48}" text-anchor="middle" font-size="{q*1.4}" font-weight="700" fill="#1c2b52" font-family="E,B">{"১২৩৪৫"[i]}</text>'
@@ -108,8 +108,7 @@ def sec(g): return 'English A–Z' if g in EN else 'স্বরবর্ণ •
 A='Alphabet Workbook • বর্ণমালা খাতা'; M='Missing Letter Book • হারানো অক্ষরের বই'
 def letterpage(g,n):
     c,h=head(g,'Say it aloud. Look at the first box, then write. / জোরে বলো। প্রথম ঘরটি দেখো, তারপর লেখো।'); r=''
-    L=['Trace<br>দাগের উপর লেখো','Trace again<br>আবার লেখো','Join the dots<br>বিন্দু জোড়ো','Join the dots<br>বিন্দু জোড়ো','Try alone<br>নিজে লেখো']
-    for k in range(5): r+=f'<div class="row" style="top:{394+k*226}px;height:206px"><div class="lab"><b>{k+1}</b>{L[k]}</div>'+(f'<div class="cell m">{model(g,c)}</div>' if k==0 else '')+''.join(f'<div class="cell">{trace(g[1],k+1) if k<4 else ""}</div>' for _ in range(2 if k==0 else 3))+'</div>'
+    for k in range(5): r+=f'<div class="row" style="top:{394+k*226}px;height:206px">'+(f'<div class="cell m">{model(g,c)}</div>' if k==0 else '')+''.join(f'<div class="cell">{trace(g[1],k+1) if k<4 else ""}</div>' for _ in range(2 if k==0 else 3))+'</div>'
     return f'<body style="--c:{c}">{h}{r}{foot(A,sec(g),n)}'
 Q=None
 def cells(row,c):
