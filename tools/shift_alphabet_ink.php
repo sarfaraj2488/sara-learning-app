@@ -3,14 +3,15 @@
 // Writing that was already saved in a box moves with its box. The rows as they were stay in page_work_before_wide.
 // Run: php tools/shift_alphabet_ink.php <app folder> [marker file]
 $app = rtrim($argv[1] ?? '', '/'); $mark = $argv[2] ?? getenv('HOME') . '/.sara-ink-wide';
-if (!is_file("$app/config.php") || !is_file("$app/lib/db.php")) exit("ink: no app\n");
-if (is_file($mark)) exit("ink: already moved\n");
-require "$app/lib/db.php";
+if (!is_file("$app/config.php") || !is_file("$app/lib/db.php")) { echo "ink: no app\n"; return; }
+if (is_file($mark)) { echo "ink: already moved\n"; return; }
+require_once "$app/lib/db.php";
+$live = $argv[3] ?? getenv('HOME') . '/.sara-live-version'; $t = is_file($live) ? (int)filemtime($live) : time(); // the wide pages went live then: newer writing is already in place
 try {
     $db = sara_db();
     $db->exec('CREATE TABLE IF NOT EXISTS page_work_before_wide LIKE page_work'); // outside the transaction: MySQL commits on CREATE
     $db->beginTransaction();
-    $where = "book='alphabet' AND page BETWEEN 4 AND 82 AND page NOT IN (16,56) AND strokes IS NOT NULL AND strokes<>'[]'";
+    $where = "book='alphabet' AND page BETWEEN 4 AND 82 AND page NOT IN (16,56) AND strokes IS NOT NULL AND strokes<>'[]' AND UNIX_TIMESTAMP(updated_at) < $t";
     $rows = $db->query("SELECT user_id, page, strokes, updated_at FROM page_work WHERE $where FOR UPDATE")->fetchAll();
     $db->exec("INSERT IGNORE INTO page_work_before_wide SELECT * FROM page_work WHERE $where");
     $up = $db->prepare("UPDATE page_work SET strokes=?, updated_at=? WHERE user_id=? AND book='alphabet' AND page=?"); $n = 0;

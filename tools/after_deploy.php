@@ -1,7 +1,7 @@
 <?php
 // Runs on the server after each update: draws the corrections in patches/ over the original page images.
 // Originals are kept once in ~/sara-pages-original, so the same patch can be applied again at any time.
-$app = rtrim($argv[1] ?? '', '/'); if ($app) passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/shift_alphabet_ink.php') . ' ' . escapeshellarg($app));
+$app = rtrim($argv[1] ?? '', '/'); if ($app) (function ($argv) { include __DIR__ . '/shift_alphabet_ink.php'; })(['', $app]);
  $src = dirname(__DIR__) . '/patches'; $keep = getenv('SARA_ORIGINALS') ?: getenv('HOME') . '/sara-pages-original';
 $man = json_decode((string)@file_get_contents("$src/patches.json"), true);
 if (!$app || !is_dir("$app/assets/pages") || !$man) exit("no patches\n");
