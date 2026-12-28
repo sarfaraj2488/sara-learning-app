@@ -544,6 +544,7 @@ $('#btn-parents').onclick = () => {
       <li>Writing saves automatically on every page, separately for each user. ⭐ means the page is done.</li>
       <li>Zoom with the magnifier button or two fingers. Two fingers also move the page.</li>
       <li class="bn">প্রতিটি পৃষ্ঠায় লেখা নিজে থেকে সেভ হয়। শেষ হলে ⭐ চাপুন।</li>
+      <li>Some voices were made with ElevenLabs (<a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>). <span class="bn">কিছু কণ্ঠ ElevenLabs দিয়ে তৈরি।</span></li>
     </ul>
     <div class="modal-actions"><button id="m-close" class="primary">Close বন্ধ করুন</button></div>`);
   $('#m-close').onclick = closeModal;

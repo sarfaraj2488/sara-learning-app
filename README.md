@@ -33,3 +33,6 @@ To add workbooks, see `ADD-BOOK.md`.
 
 ## Pictures
 `colour/pictures` was generated with ChatGPT for this project and converted to vectors with `tools/slice_sheets.py`.
+
+## Voices
+Most clips in `assets/audio` were made with Google Gemini (voice Sulafat). 93 page clips (most vehicle, rhyme, story and First Lines pages) were made with [elevenlabs.io](https://elevenlabs.io) (voice Snigdha) on its free plan: **non-commercial use only, with credit to ElevenLabs**. Replace them before any paid or advertising use of this app.

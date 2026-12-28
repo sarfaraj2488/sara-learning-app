@@ -182,10 +182,10 @@ if (!$user) {
     <div id="modal-body"></div>
   </div>
 </div>
-<script src="assets/say.js?v=6"></script>
+<script src="assets/say.js?v=7"></script>
 <script src="assets/guide.js?v=3"></script>
 <script src="assets/write.js?v=6"></script>
-<script src="assets/app.js?v=46"></script>
+<script src="assets/app.js?v=47"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
