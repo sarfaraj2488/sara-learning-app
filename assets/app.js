@@ -118,6 +118,11 @@ function renderShelf() {
     card.innerHTML = `<img draggable="false" src="${learn.cover('match-' + k)}" alt=""><h3>${match.titles[k]}</h3><div class="bn">${k === 'bn' ? 'দাগ টেনে ছবির সঙ্গে মেলাও' : 'ABC ছবির সঙ্গে মেলাও'}</div><div class="book-meta"><span>${learn.count[k]} letters অক্ষর</span></div>`;
     card.onclick = () => match.open(k); shelf.appendChild(card);
   });
+  songs.list.forEach(k => { // song videos
+    const card = document.createElement('button'); card.className = 'book-card song-card'; card.style.setProperty('--c', '#0066cc');
+    card.innerHTML = `<img draggable="false" src="${learn.cover('song-' + k)}" alt=""><h3>${songs.titles[k]}</h3><div class="bn">${k === 'bn' ? 'দেখো আর গাও' : 'ABC গান গাও'}</div><div class="book-meta"><span>Video ভিডিও</span></div>`;
+    card.onclick = () => songs.open(k); shelf.appendChild(card);
+  });
   [['practice-blank','Practice Blank','অনুশীলন খালি পৃষ্ঠা','📄','#f59e0b'],['practice-fourline','Practice 4-Line English','চার লাইন ইংরেজি খাতা','✏️','#2563eb'],['practice-bengali','Practice Bengali Line','বাংলা লাইন খাতা','ব','#16a34a']].forEach(([id,title,bn,icon,c])=>{
     const card=document.createElement('button'); card.className='book-card'; card.style.setProperty('--c',c);
     card.innerHTML=`<div class="cover">${icon}</div><h3>${title}</h3><div class="bn">${bn}</div><div class="book-meta"><span>10 pages পৃষ্ঠা</span><span>Memory ✓</span></div>`;
@@ -576,6 +581,7 @@ $('#btn-parents').onclick = () => {
       <li>Zoom with the magnifier button or two fingers. Two fingers also move the page.</li>
       <li class="bn">প্রতিটি পৃষ্ঠায় লেখা নিজে থেকে সেভ হয়। শেষ হলে ⭐ চাপুন।</li>
       <li>Some voices were made with ElevenLabs (<a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>). <span class="bn">কিছু কণ্ঠ ElevenLabs দিয়ে তৈরি।</span></li>
+      <li>The songs were made with Google Gemini and their pictures with ChatGPT. A song uses about 15 MB of internet each time. <span class="bn">গানগুলো Google Gemini আর গানের ছবি ChatGPT দিয়ে তৈরি। একবার গান দেখতে প্রায় ১৫ MB ইন্টারনেট লাগে।</span></li>
     </ul>
     <div class="modal-actions"><button id="m-close" class="primary">Close বন্ধ করুন</button></div>`);
   $('#m-close').onclick = closeModal;
