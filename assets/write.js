@@ -1,7 +1,7 @@
 /* Big-letter writing: shows how a letter is written, then the child traces it.
-   Letters: assets/guides/letters.json = {id: [letter, [w, h], outline, [stroke paths in writing order]]}, made by tools/build_letters.py */
+   Letters: assets/guides/letters.json = {id: [letter, [w, h], outline ('' = draw the strokes thick), [stroke paths in writing order]]}, made by tools/build_letters.py */
 (() => {
-  const base = document.currentScript.src.replace(/write\.js.*$/, 'guides/letters.json?v=3'), S = 1000, $ = s => box.querySelector(s);
+  const base = document.currentScript.src.replace(/write\.js.*$/, 'guides/letters.json?v=4'), S = 1000, $ = s => box.querySelector(s);
   const INK = ['#e53935', '#fb8c00', '#2e9e44', '#1e6fe0', '#7e3fbf'];
   let data, box, ids = [], at = 0, lines = [], cur = null, done = false, col = INK[3], ctx, svg, paths = [];
   const load = async () => data || (data = await (window.LETTERS || fetch(base).then(r => { if (!r.ok) throw Error('letters'); return r.json(); })));
@@ -43,7 +43,7 @@
     const [name, [w, h], outline, st] = data[ids[at]], k = Math.min(800 / w, 800 / h, 2.1), x = (S - w * k) / 2, y = (S - h * k) / 2;
     paths = st.map(d => place(d, k, x, y));
     const at0 = paths.map(d => d.match(/-?\d+\.?\d*/g).slice(0, 2).map(Number)), shift = at0.map((p, n) => { const s = at0.slice(0, n).filter(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 46).length; return [p[0] + s * 50, p[1]]; });
-    $('.w-letter').innerHTML = `<g transform="translate(${x} ${y}) scale(${k})"><path d="${outline}" fill="#dbe3ee"/></g>` + paths.map((d, n) => `<path d="${d}" fill="none" stroke="#7d8aa0" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 18"/>`).join('') + shift.map((p, n) => `<circle cx="${p[0]}" cy="${p[1]}" r="23" fill="#22a24a"/><text x="${p[0]}" y="${p[1] + 11}" text-anchor="middle" font-size="31" font-weight="700" fill="#fff">${'১২৩৪৫৬'[n]}</text>`).join('');
+    $('.w-letter').innerHTML = `<g transform="translate(${x} ${y}) scale(${k})">${outline ? `<path d="${outline}" fill="#dbe3ee"/>` : st.map(d => `<path d="${d}" fill="none" stroke="#dbe3ee" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>` + paths.map((d, n) => `<path d="${d}" fill="none" stroke="#7d8aa0" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 18"/>`).join('') + shift.map((p, n) => `<circle cx="${p[0]}" cy="${p[1]}" r="23" fill="#22a24a"/><text x="${p[0]}" y="${p[1] + 11}" text-anchor="middle" font-size="31" font-weight="700" fill="#fff">${'১২৩৪৫৬'[n]}</text>`).join('');
     $('.w-name').textContent = name; $('.w-prev').disabled = !at; $('.w-next').disabled = at === ids.length - 1; guide.stop(svg); fit();
     clearTimeout(go.t); go.t = setTimeout(() => box.classList.contains('on') && show(), 450);
   }

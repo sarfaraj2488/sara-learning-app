@@ -11,6 +11,8 @@ for i in L:
         n=max(4,round(l/11));P.append(smooth([tuple(x) for x in q[np.linspace(0,len(q)-1,n).round().astype(int)]]))
     if i in DOT: x,y=DOT[i];P.append(f'M{x-7} {y} L{x+7} {y}')
     L[i][3]=P
+# these four are drawn from their strokes: an empty outline means the pad shows the strokes thick and grey
+for i,v in json.load(open('/home/claude/work/repo/tools/letters/four.json'))[1].items(): L[i][1:]=v[1:]
 A='/home/claude/work/repo/assets/';json.dump(L,open(A+'guides/letters.json','w'),ensure_ascii=False,separators=(',',':'))
 col=['#e53935','#1e6fe0','#fb8c00','#7e3fbf']
 def sv(v):
@@ -18,7 +20,7 @@ def sv(v):
     for i,d in enumerate(P):
         x,y=map(float,re.findall(r'-?\d+\.?\d*',d)[:2]);X=x+38*sum(abs(x-a)+abs(y-b)<50 for a,b in used);used.append((x,y))
         s+=f'<path d="{d}" fill="none" stroke="{col[i]}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m{i})"/><circle cx="{X}" cy="{y}" r="19" fill="{col[i]}"/><text x="{X}" y="{y+9}" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">{"১২৩৪"[i]}</text>'
-    return f'<svg viewBox="-12 -12 {w+24} {h+24}" aria-hidden="true"><path d="{o}" fill="#dde4ee"/>{s}</svg>'
+    return f'<svg viewBox="-12 -12 {w+24} {h+24}" aria-hidden="true">{f'<path d="{o}" fill="#dde4ee"/>' if o else ''.join(f'<path d="{d}" fill="none" stroke="#dde4ee" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>' for d in P)}{s}</svg>'
 f='/mnt/user-data/outputs/Sara letter strokes.html';t=open(f).read()
 t=re.sub(r'(<button data-i="([^"]+)"[^>]*>)<svg.*?</svg>',lambda m:m[1]+sv(L[m[2]]),t,flags=re.S)
 a=t.index('window.LETTERS=Promise.resolve(')+len('window.LETTERS=Promise.resolve(');b=t.index(');const A=',a);t=t[:a]+json.dumps(L,ensure_ascii=False,separators=(',',':'))+t[b:]
