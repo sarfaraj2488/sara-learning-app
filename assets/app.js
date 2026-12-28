@@ -762,42 +762,6 @@ if(photoBtn) photoBtn.onclick=async ()=>{
   });
 })();
 
-/* Long-press radial selector anywhere on page */
-let radialTimer=null, radialEl=null;
-function closeRadial(){ if(radialEl){radialEl.remove(); radialEl=null;} }
-function openRadial(cx,cy){
-  closeRadial();
-  radialEl=document.createElement('div'); radialEl.id='radial';
-  radialEl.style.left=Math.min(Math.max(cx,180),innerWidth-180)+'px';
-  radialEl.style.top=Math.min(Math.max(cy,200),innerHeight-180)+'px';
-  radialEl.innerHTML='<div class="center">✏️</div>';
-  const tools=[['✏️',()=>setTool('pen')],['🖍️',()=>setTool('marker')],['🧽',()=>setTool('eraser')],['↩️',()=>document.getElementById('btn-undo').click()],['↪️',()=>document.getElementById('btn-redo').click()],['⭐',()=>document.getElementById('btn-star').click()],['📸',()=>document.getElementById('btn-photo').click()],['🔊',()=>document.getElementById('btn-sound').click()]];
-  tools.forEach(([icon,fn],i)=>{
-    const a=i/tools.length*Math.PI*2-Math.PI/2, b=document.createElement('button');
-    b.className='rbtn'; b.textContent=icon;
-    b.style.left=(170+Math.cos(a)*92)+'px'; b.style.top=(170+Math.sin(a)*92)+'px';
-    b.onclick=e=>{e.stopPropagation(); fn(); closeRadial();};
-    radialEl.appendChild(b);
-  });
-  COLORS.forEach((c,i)=>{
-    const a=i/COLORS.length*Math.PI*2-Math.PI/2, b=document.createElement('button');
-    b.className='rbtn cbtn'; b.style.background=c;
-    b.style.left=(170+Math.cos(a)*148)+'px'; b.style.top=(170+Math.sin(a)*148)+'px';
-    b.onclick=e=>{e.stopPropagation(); color=c; if(tool==='eraser') setTool('pen'); closeRadial();};
-    radialEl.appendChild(b);
-  });
-  document.body.appendChild(radialEl);
-}
-document.addEventListener('pointerdown',e=>{
-  if(currentView!=='page' || guidePaths.length || e.target.closest('button,#dock,#topbar,#ptop')) return;
-  if(pencilOnly && e.pointerType!=='pen') return; // pencil mode: only pen hold opens menu, hand never
-  if(!pencilOnly && e.pointerType==='pen') return; // finger mode: pen writing never opens menu
-  clearTimeout(radialTimer);
-  radialTimer=setTimeout(()=>{ if(drawing && drawing.stroke.points.length<=2){ strokes.pop(); drawing=null; redraw(); } openRadial(e.clientX,e.clientY); },650);
-});
-['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(radialTimer)));
-let radialStart=null; document.addEventListener('pointerdown',e=>radialStart={x:e.clientX,y:e.clientY}); document.addEventListener('pointermove',e=>{ if(radialStart && Math.hypot(e.clientX-radialStart.x,e.clientY-radialStart.y)>14) clearTimeout(radialTimer); });
-document.addEventListener('click',e=>{ if(radialEl && !e.target.closest('#radial')) closeRadial(); });
 
 /* Drawing colouring: sample left, colour right, 50+50+50 */
 const DRAW={

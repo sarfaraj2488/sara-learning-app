@@ -194,10 +194,6 @@ button svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;str
 #shot-thumb.on{transform:scale(1);opacity:1}
 
 .thumb canvas{width:100%;aspect-ratio:.707;background:#fffdf4;border-radius:12px;display:block}
-#radial{position:fixed;z-index:9997;width:340px;height:340px;margin:-170px 0 0 -170px;pointer-events:none}
-#radial .rbtn{position:absolute;width:58px;height:58px;margin:-29px;border-radius:50%;border:3px solid #fff;box-shadow:0 8px 22px rgba(0,0,0,.28);font-size:24px;pointer-events:auto;background:#fff}
-#radial .cbtn{width:42px;height:42px;margin:-21px}
-#radial .center{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px;border-radius:50%;background:#0066cc;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 10px 26px rgba(0,0,0,.3)}
 
 #draw-levels{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
 #draw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px}
