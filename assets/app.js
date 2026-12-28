@@ -329,7 +329,7 @@ async function setGuide(id, page) {
   clearTimeout(guideTimer); modelPlay = null;
   const wide = GUIDED.includes(id); if (wide !== setGuide.wide) { setGuide.wide = wide; $('#sizes').children[wide ? 3 : 1].click(); } // small hands: a thick line
   guide.stop(guideSvg); guidePaths = []; $('#btn-guide').classList.toggle('hidden', !letterOf(id, page)); $('#bravo').classList.remove('on');
-  setHeads(id, page); setModels(id, page);
+  setHeads(id, page); setTiles(id, page); setModels(id, page);
   if (!wide) return;
   try { guideData[id] ??= await fetch(`assets/guides/${id}.json?v=1`).then(r => r.json()); } catch(e) { return; }
   if (curBook !== id || curPage !== page) return;
@@ -343,17 +343,27 @@ $('#btn-guide').onclick = () => { const l = letterOf(curBook, curPage); clearTim
 const models = document.createElement('div'); models.id = 'models'; $('#page-wrap').append(models); let modelData = null;
 // the card on top of a letter page: the letter side says only the letter, the picture side says letter and word
 const heads = document.createElement('div'); heads.id = 'heads'; $('#page-wrap').append(heads);
+const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg>';
+const sayButton = (clip, label) => {
+  const b = document.createElement('button'); b.setAttribute('aria-label', label); b.innerHTML = SPEAKER;
+  b.onclick = () => { say.play(clip); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }; return b;
+};
+// chart pages: every letter box says its own letter and word
+const tiles = document.createElement('div'); tiles.id = 'tiles'; $('#page-wrap').append(tiles);
+const pageBoxes = async () => modelData ??= await fetch('assets/guides/models.json?v=3').then(r => r.json());
+async function setTiles(id, page) {
+  tiles.replaceChildren(); if (id !== 'alphabet' && id !== 'missing') return;
+  let t; try { t = (await pageBoxes()).tiles[id + '-' + page]; } catch(e) { return; }
+  if (!t || curBook !== id || curPage !== page) return;
+  tiles.replaceChildren(...t.map(([clip, x, y, w, h]) => { const b = sayButton(clip, 'Listen / শোনো ' + clip); b.style.cssText = `left:${x/11.5}%;top:${y/16.28}%;width:${w/11.5}%;height:${h/16.28}%`; return b; }));
+}
 function setHeads(id, page) {
   heads.replaceChildren(); const letter = letterOf(id, page); if (!letter) return;
-  heads.replaceChildren(...[['l-' + letter, 'Letter only / শুধু অক্ষর'], [letter, 'Letter and word / অক্ষর ও শব্দ']].map(([clip, label]) => {
-    const b = document.createElement('button'); b.setAttribute('aria-label', label);
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg>';
-    b.onclick = () => { say.play(clip); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }; return b;
-  }));
+  heads.replaceChildren(...[['l-' + letter, 'Letter only / শুধু অক্ষর'], [letter, 'Letter and word / অক্ষর ও শব্দ']].map(x => sayButton(...x)));
 }
 async function setModels(id, page) {
   models.replaceChildren(); const letter = id === 'alphabet' && letterOf(id, page); if (!letter) return;
-  let all; try { modelData ??= await fetch('assets/guides/models.json?v=2').then(r => r.json()); all = await write.load(); } catch(e) { return; }
+  let all; try { await pageBoxes(); all = await write.load(); } catch(e) { return; }
   const m = modelData.pages[page]; if (curBook !== id || curPage !== page || !m || !all[m[0]]) return;
   const playRow = r => guide.play(guideSvg, all[m[0]][3].map(d => write.place(d, m[1], m[2], m[3][r])), '#ff9500', m[1], AGAIN); modelPlay = playRow;
   models.replaceChildren(...modelData.cells.map(([x, y, w, h], r) => {

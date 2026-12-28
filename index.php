@@ -102,7 +102,7 @@ if (!$user) {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Sara Learn">
-<link rel="stylesheet" href="assets/app.css?v=45"><link rel="stylesheet" href="assets/write.css?v=1">
+<link rel="stylesheet" href="assets/app.css?v=46"><link rel="stylesheet" href="assets/write.css?v=1">
 </head>
 <body>
 <div id="app" data-csrf="<?= htmlspecialchars($csrf) ?>"
@@ -185,7 +185,7 @@ if (!$user) {
 <script src="assets/say.js?v=7"></script>
 <script src="assets/guide.js?v=4"></script>
 <script src="assets/write.js?v=6"></script>
-<script src="assets/app.js?v=49"></script>
+<script src="assets/app.js?v=50"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

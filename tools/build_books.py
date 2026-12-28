@@ -135,7 +135,7 @@ def misspage(g,S,L,n):
     r=''.join(f'<div class="row" style="top:{492+k*178}px;height:160px">{lab(k+1,RL[k])}{cells(x,c)}</div>' for k,x in enumerate(rows(L,i)[0]))
     return f'<body style="--c:{c}">{h}<div class="seq">{f(i-1)}→<div class="me">{text(L[i],"#fff")}</div>→{f(i+1)}</div>{r}{foot(M,sec(g),n)}'
 def chart(T,B,items,cols,book,secn,n,c,note,extra=''):
-    t=''.join(f'<div class="tile"><div class="l">{text(g[1],c)}</div><b>{g[2]}</b><span>{x}</span></div>' for g,x in items); return f'<body><div class="page"><h2>{T}</h2><h3>{B}</h3><div class="sub">{note}</div><div class="grid" style="grid-template-columns:repeat({cols},1fr)">{t}</div>{extra}</div>{foot(book,secn,n)}'
+    t=''.join(f'<div class="tile" data-id="{g[0]}"><div class="l">{text(g[1],c)}</div><b>{g[2]}</b><span>{x}</span></div>' for g,x in items); return f'<body><div class="page"><h2>{T}</h2><h3>{B}</h3><div class="sub">{note}</div><div class="grid" style="grid-template-columns:repeat({cols},1fr)">{t}</div>{extra}</div>{foot(book,secn,n)}'
 BA='<div style="background:#fff6dc;border-radius:20px;padding:20px 28px;margin-top:26px;font-size:25px;line-height:1.5"><b>Before / আগে</b> = the letter that comes first • <b>Between / মাঝখানে</b> = the letter in the middle • <b>After / পরে</b> = the letter that comes next</div>'
 P1='Point to each letter and say it aloud. / প্রতিটি অক্ষর দেখিয়ে জোরে বলো।'; ORD='This is the order of the letters. / এটাই অক্ষরের ক্রম।'
 eni=list(zip(EN,[x.replace('_',' ') for x in ENB])); voi=list(zip(VO,BNE[:12])); coi=list(zip(CO,SND[12:]))
@@ -186,7 +186,7 @@ AK='Answers • উত্তর'
 for n,k,ex in ((89,key[:26],''),(90,key[26:52],''),(91,key[52:],'<div style="font-size:22px;line-height:1.6;margin-top:18px"><b>Mixed Revision / মিশ্র অনুশীলন</b><br>1: F, I, R, ই, খ, য, ঌ, থ &nbsp; 2: B, ক, হ, N, ঊ, ফ &nbsp; 3: C→B/D, খ→ক/গ, ম→ভ/য, ই→আ/ঈ, S→R/T, হ→স/ড়<br>4: E, F, ঘ, এ, Y, অনুস্বার, C, শ &nbsp; 5: A, আ, Z, চ, ঌ, G, ষ, অনুস্বার</div>')):
     add('missing',n,rev('Answers — For Parents','উত্তরমালা — অভিভাবকদের জন্য',f'Page {n-88} of 3. Columns 1–6 are the rows on each letter page.',tab(k)+ex,M,AK,n).replace('td,th{','td,th{'))
 only=set(sys.argv[3].split(',')) if len(sys.argv)>3 else None
-MODELS={'cells':[],'pages':{}} # where the model letters are on each alphabet page: [letter, scale, x, [y of each row]]
+MODELS={'cells':[],'pages':{},'tiles':{}} # where the model letters are on each alphabet page: [letter, scale, x, [y of each row]]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome'); g=b.new_page(viewport={'width':1150,'height':1628})
     for (bk,n),h in sorted(pages.items()):
@@ -196,6 +196,8 @@ with sync_playwright() as p:
         if o: print('OVERFLOW',bk,n,o)
         m=g.evaluate('''()=>[...document.querySelectorAll('.cell.m')].map(e=>{const r=e.getBoundingClientRect(),s=e.firstChild,c=s.getScreenCTM(),d=s.dataset.d.split(',');return [s.dataset.id,[r.left,r.top,r.width,r.height],[c.a,c.e+d[0]*c.a,c.f+d[1]*c.a]]})''')
         if m: MODELS['cells']=[[round(v) for v in x[1]] for x in m]; MODELS['pages'][n]=[m[0][0],round(m[0][2][0],4),round(m[0][2][1],1),[round(x[2][2],1) for x in m]]
+        z=g.evaluate('()=>[...document.querySelectorAll(".tile[data-id]")].map(e=>{const r=e.getBoundingClientRect();return [e.dataset.id,...[r.left,r.top,r.width,r.height].map(Math.round)]})')
+        if z: MODELS['tiles'][f'{bk}-{n}']=z # chart pages: which letter is in which box
         im=Image.open(io.BytesIO(g.screenshot())).convert('RGB'); os.makedirs(f'{OUT}/pages/{bk}',exist_ok=True); os.makedirs(f'{OUT}/thumbs/{bk}',exist_ok=True)
         im.save(f'{OUT}/pages/{bk}/{n:03d}.webp',quality=82,method=4); im.resize((240,340),Image.LANCZOS).save(f'{OUT}/thumbs/{bk}/{n:03d}.webp',quality=78)
     b.close()
