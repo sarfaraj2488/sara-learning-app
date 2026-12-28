@@ -1,7 +1,7 @@
 /* Big-letter writing: shows how a letter is written, then the child traces it.
    Letters: assets/guides/letters.json = {id: [letter, [w, h], outline, [stroke paths in writing order]]}, made by tools/build_letters.py */
 (() => {
-  const base = document.currentScript.src.replace(/write\.js.*$/, 'guides/letters.json?v=1'), S = 1000, $ = s => box.querySelector(s);
+  const base = document.currentScript.src.replace(/write\.js.*$/, 'guides/letters.json?v=2'), S = 1000, $ = s => box.querySelector(s);
   const INK = ['#e53935', '#fb8c00', '#2e9e44', '#1e6fe0', '#7e3fbf'];
   let data, box, ids = [], at = 0, lines = [], cur = null, done = false, col = INK[3], ctx, svg, paths = [];
   const load = async () => data || (data = await (window.LETTERS || fetch(base).then(r => { if (!r.ok) throw Error('letters'); return r.json(); })));
