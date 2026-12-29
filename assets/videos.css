@@ -1,0 +1,28 @@
+/* Sara's videos: a page of film cards in groups, and a watching page with the player and the other films beside it */
+#videos{position:fixed;inset:0;z-index:900;display:none;flex-direction:column;background:var(--bg);color:var(--ink);padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#videos.on{display:flex}#videos button{font:inherit;color:inherit;border:0;padding:0;margin:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}#videos button:focus-visible{outline:4px solid #ff9500;outline-offset:3px}
+.v-top{display:flex;align-items:center;gap:12px;flex:none;padding-bottom:8px}.v-name{flex:1;min-width:0;text-align:center;font-size:24px;font-weight:700}.v-gap{width:52px;flex:none}
+#videos .v-back{width:52px;height:52px;border-radius:50%;background:var(--card);color:var(--accent);display:grid;place-items:center;flex:none}
+#videos svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.v-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px calc(24px + env(safe-area-inset-bottom))}.watching .v-list,.v-watch{display:none}
+.v-list section{max-width:1240px;margin:0 auto 22px}.v-list h2{margin:4px 4px 10px;font-size:21px;font-weight:700;line-height:1.4}.v-list h2 span{color:var(--dim);font-size:17px;font-weight:500}
+.v-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#videos .v-card{display:flex;flex-direction:column;text-align:left;background:var(--card);border-radius:22px;padding:10px;min-width:0}
+.v-pic{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--fill)}.v-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.v-pic i{position:absolute;left:10px;bottom:10px;width:46px;height:46px;border-radius:50%;background:#0066ccf0;color:#fff;display:grid;place-items:center;box-shadow:0 2px 10px #0005}#videos .v-pic svg{fill:currentColor;margin-left:3px}
+.v-pic em{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:8px;background:#000b;color:#fff;font-style:normal;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.v-card b{margin:10px 6px 0;font-size:19px;font-weight:700;line-height:1.35}.v-card small{margin:0 6px 2px;font-size:15px;line-height:1.5;color:var(--dim)}
+/* watching */
+#videos.watching{background:#101014;color:#fff}.watching .v-back{background:#ffffff24!important;color:#fff!important}
+.watching .v-watch{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:16px}
+.v-main{container-type:size;display:grid;place-items:center;min-height:0;padding-bottom:0}.v-screen{position:relative;width:min(100cqw,(100cqh - 16px)*16/9);aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}
+.v-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.v-more{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:12px;padding:4px 4px calc(16px + env(safe-area-inset-bottom))}
+#videos .v-more .v-card{background:#ffffff17;border-radius:18px;padding:7px;flex:none}#videos .v-more .v-card.me{background:#0066cc}.v-more .v-pic{border-radius:12px}.v-more .v-pic i{display:none}.v-more b{font-size:16px;margin:6px 5px 0}.v-more small{display:none}
+.v-note{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;padding:16px;isolation:isolate}.v-note:before{content:"";position:absolute;inset:-20px;z-index:-1;background:linear-gradient(#000a,#000a),var(--p) center/cover;filter:blur(8px)}
+.v-note p{margin:0;max-width:460px;padding:14px 20px;border-radius:18px;background:#fff;color:var(--ink);text-align:center;font-size:18px;line-height:1.5}
+.v-note div{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:stretch}#videos .v-note button{display:grid;justify-items:center;align-content:center;gap:8px;min-width:150px;padding:14px 18px;border-radius:22px;background:#fff;color:var(--ink);font-size:18px;font-weight:700}
+#videos .v-again svg{width:52px;height:52px;color:var(--accent)}.v-next img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+@media(orientation:portrait){.watching .v-watch{grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:18px}.v-main{container-type:inline-size}.v-screen{width:100%}.v-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}}
+@media(max-width:600px){.v-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.v-list h2{font-size:19px}.v-list h2 span{font-size:15px}#videos .v-card{border-radius:18px;padding:7px}.v-card b{font-size:16px;margin:7px 4px 0}.v-card small{font-size:14px;margin:0 4px 2px}.v-pic i{width:36px;height:36px;left:6px;bottom:6px}.v-more{grid-template-columns:repeat(2,minmax(0,1fr))!important}#videos .v-note button{min-width:0;padding:8px 12px;font-size:15px}#videos .v-again svg{width:34px;height:34px}.v-next img{width:96px}.v-note div{gap:10px;flex-wrap:nowrap}.v-note p{font-size:14px;padding:8px 12px}.v-name{font-size:20px}}
+@media(max-height:480px){.v-top{padding-bottom:4px}#videos .v-back{width:44px;height:44px}.v-gap{width:44px}.v-name{font-size:18px}.watching .v-watch{grid-template-columns:minmax(0,1fr) 168px}}

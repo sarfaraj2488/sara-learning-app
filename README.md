@@ -40,8 +40,8 @@ Most clips in `assets/audio` were made with Google Gemini (voice Sulafat). 93 pa
 ## Reading books
 `assets/learn.js` has two books without writing: বাংলা বর্ণ শেখা (51 letters) and Learn ABC (26). `assets/photos` holds one photo per letter, made with ChatGPT for this app; the same photos are on the alphabet and missing-letter pages. For each letter there are three clips: `l-<id>` (letter), `w-<id>` (word) and `<id>` (both).
 
-## Songs
-`assets/songs.js`: স্বরবর্ণের গান and ABC Song, two videos in `assets/songs` (720p, about 15 MB each, streamed and not kept by the service worker). Words written for this app, music and voice made with Google Gemini, pictures made with ChatGPT and animated for this app. After replacing a video, raise `V` in `songs.js`.
+## Videos
+`assets/videos.js`: two songs and five lessons, in three groups. The films are on the YouTube channel [Learn with Sara](https://www.youtube.com/@LearnWithSaraBangla) and play in YouTube's own player inside the app, so the server holds only a small picture of each. To add one, put its YouTube id in the list `G` and a 640x360 picture in `assets/photos/video-<name>.webp`. Song words were written for this app, music and voice made with Google Gemini, pictures made with ChatGPT.
 
 ## Matching game
 `assets/match.js`: অক্ষর মেলাও and Match ABC. Five letters on the left, their photos in random order on the right; a right line stays, a wrong one goes away and the photo says its name. The last group is filled with earlier letters. Stars and the last group are kept on the device.
