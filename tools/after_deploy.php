@@ -1,7 +1,11 @@
 <?php
 // Runs on the server after each update: draws the corrections in patches/ over the original page images.
 // Originals are kept once in ~/sara-pages-original, so the same patch can be applied again at any time.
-$app = rtrim($argv[1] ?? '', '/'); if ($app) (function ($argv) { include __DIR__ . '/shift_alphabet_ink.php'; })(['', $app]);
+$app = rtrim($argv[1] ?? '', '/');
+// Files that the app no longer uses. The copy step only adds files, so they are taken away here, by exact name.
+const RETIRED = ['assets/songs/az.mp4', 'assets/songs/bn.mp4', 'assets/songs/az.webp', 'assets/songs/bn.webp', 'assets/songs.js', 'assets/songs.css', 'assets/photos/cover-song-az.webp', 'assets/photos/cover-song-bn.webp'];
+if ($app) foreach ([$app, dirname($app) . '/sara-test'] as $dir) { foreach (RETIRED as $f) if (is_file("$dir/$f")) unlink("$dir/$f"); if (is_dir("$dir/assets/songs")) @rmdir("$dir/assets/songs"); }
+ if ($app) (function ($argv) { include __DIR__ . '/shift_alphabet_ink.php'; })(['', $app]);
  $src = dirname(__DIR__) . '/patches'; $keep = getenv('SARA_ORIGINALS') ?: getenv('HOME') . '/sara-pages-original';
 $man = json_decode((string)@file_get_contents("$src/patches.json"), true);
 if (!$app || !is_dir("$app/assets/pages") || !$man) exit("no patches\n");
