@@ -188,7 +188,7 @@ if (!$user) {
 <script src="assets/learn.js?v=2"></script>
 <script src="assets/match.js?v=1"></script>
 <script src="assets/songs.js?v=1"></script>
-<script src="assets/app.js?v=53"></script>
+<script src="assets/app.js?v=54"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

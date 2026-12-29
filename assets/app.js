@@ -581,6 +581,7 @@ $('#btn-parents').onclick = () => {
       <li>Zoom with the magnifier button or two fingers. Two fingers also move the page.</li>
       <li class="bn">প্রতিটি পৃষ্ঠায় লেখা নিজে থেকে সেভ হয়। শেষ হলে ⭐ চাপুন।</li>
       <li>Some voices were made with ElevenLabs (<a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>). <span class="bn">কিছু কণ্ঠ ElevenLabs দিয়ে তৈরি।</span></li>
+      <li>Songs and lessons are also on our YouTube channel: <a href="https://www.youtube.com/@LearnWithSaraBangla" target="_blank" rel="noopener">Learn with Sara</a>. Watch it with your child, because YouTube can show other videos and ads. <span class="bn">গান আর পাঠ আমাদের YouTube channel-এও আছে। শিশুর সঙ্গে বসে দেখুন, কারণ YouTube-এ অন্য ভিডিও আর বিজ্ঞাপন আসতে পারে।</span></li>
       <li>The songs were made with Google Gemini and their pictures with ChatGPT. A song uses about 15 MB of internet each time. <span class="bn">গানগুলো Google Gemini আর গানের ছবি ChatGPT দিয়ে তৈরি। একবার গান দেখতে প্রায় ১৫ MB ইন্টারনেট লাগে।</span></li>
     </ul>
     <div class="modal-actions"><button id="m-close" class="primary">Close বন্ধ করুন</button></div>`);
