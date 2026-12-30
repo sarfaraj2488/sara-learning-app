@@ -1,7 +1,7 @@
 /* Spoken letters and words (assets/audio/<id>.mp3). One player for the whole app; a tap starts it, as iPad requires. */
 (() => {
   const base = document.currentScript.src.replace(/say\.js.*$/, 'audio/'), VERSION = 5, player = new Audio();
-  const NEWER = {'l-bn-5': 6, 'l-bn-6': 6, 'l-bn-27': 6, 'l-bn-45': 6, 'l-bn-46': 6, 'bn-50': 6, 'w-bn-50': 6, 'wb-14': 6, 'we-1': 6, 'we-20': 6}; // clips replaced later: only these are fetched again
+  const NEWER = {'l-bn-5': 6, 'l-bn-6': 6, 'l-bn-27': 6, 'l-bn-45': 6, 'l-bn-46': 6, 'bn-50': 6, 'w-bn-50': 6, 'wb-14': 6, 'we-1': 6, 'we-20': 6, 'ph-a': 6, 'ph-b': 6, 'ph-c': 6, 'ph-d': 6, 'ph-f': 6, 'ph-g': 6, 'ph-m': 6, 'ph-p': 6, 'ph-t': 6}; // clips replaced later: only these are fetched again
   const PAGES = {animals: ['an', 26], body: ['bo', 18], colours: ['co', 20], 'days-months': ['dm', 29], family: ['fa', 26], food: ['fo', 26], nature: ['na', 26], 'numbers-11-20': ['nt', 24], rhymes: ['rh', 32], shan: ['sh', 9], vehicles: ['ve', 26]};
   // clips not recorded yet (tools/page_lines_todo.json); a page without any clip hides its speaker button
   const LATER = new Set('co-12 dm-8 sh-7'.split(' '));
