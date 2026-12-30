@@ -187,7 +187,7 @@ if (!$user) {
 <script src="assets/write.js?v=6"></script>
 <script src="assets/learn.js?v=2"></script>
 <script src="assets/match.js?v=1"></script>
-<script src="assets/videos.js?v=2"></script>
+<script src="assets/videos.js?v=3"></script>
 <script src="assets/app.js?v=55"></script>
 <script>
 if ('serviceWorker' in navigator) {

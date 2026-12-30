@@ -4,7 +4,7 @@
   const G = [
     ['গান গাও', 'Songs', [['song-bn', 'II8CIlB6Tq8', 'স্বরবর্ণের গান', 'Bengali vowel song', '1:28'],
       ['song-k1', 'GZ5OTj5Vpqg', 'ক খ গ ঘ ঙ', 'ব্যঞ্জনবর্ণের গান ১', '1:07'], ['song-k2', 'Op9yVoVhG1s', 'ট ঠ ড ঢ ণ', 'ব্যঞ্জনবর্ণের গান ২', '1:17'], ['song-k3', 'E3UNtNeEHMI', 'প ফ ব ভ ম', 'ব্যঞ্জনবর্ণের গান ৩', '1:22'], ['song-k4', 'v7LQb9Plyec', 'ড় ঢ় য় ৎ', 'ব্যঞ্জনবর্ণের গান ৪', '1:16'],
-      ['song-az', 'A0CvVfwkW5I', 'ABC Song', 'ABC গান', '2:03']]],
+      ['song-az', 'A0CvVfwkW5I', 'ABC Song', 'ABC গান', '2:03'], ['song-manners', 'tXcA3mAJNyk', 'ভালো অভ্যাসের গান', 'Good manners song', '1:33']]],
     ['অক্ষর শেখো', 'Letters', [['bn', 'HwINlEGQ1tw', 'স্বরবর্ণ শেখা', 'অ আ ই ঈ', '1:53'], ['az', 'j86nm9L9BfI', 'Learn ABC', 'A থেকে Z', '3:01']]],
     ['সংখ্যা, রং আর প্রাণী', 'Numbers, colours, animals', [['num', 'zR4Z9-My8X4', 'সংখ্যা শেখা', '1 to 10', '1:37'], ['col', 'Fj9dbpt5da0', 'রং আর আকার', 'Colours and shapes', '1:37'], ['ani', 'FmQvxZ8CCwY', 'প্রাণী আর ফল', 'Animals and fruits', '2:48']]],
   ];
