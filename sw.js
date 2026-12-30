@@ -3,9 +3,9 @@
 // - Versioned css/js: from the tablet if present. New versions have a new address.
 // - The app page itself: from the server, or the saved copy if the server is slow or offline.
 // - api.php: never touched here.
-const SHELL = 'sara-shell-v72', IMAGES = 'sara-pages';
+const SHELL = 'sara-shell-v73', IMAGES = 'sara-pages';
 const FILES = ['./colour/','./colour/colour.css?v=5','./colour/colour.js?v=4','./colour/glyphs.js?v=4',
-  './assets/app.css?v=46','./assets/app.js?v=56','./assets/write.js?v=6','./assets/write.css?v=1','./assets/guides/letters.json?v=5','./assets/guides/models.json?v=3','./assets/fonts/baloo-four-400.woff2','./assets/fonts/baloo-four-600.woff2','./assets/learn.js?v=2','./assets/match.js?v=1','./assets/match.css?v=1','./assets/words.js?v=1','./assets/words.css?v=2','./assets/word-shapes.json?v=1','./assets/videos.js?v=3','./assets/videos.css?v=1','./assets/learn.css?v=1','./assets/fonts/andika-700.woff2','./assets/say.js?v=11','./assets/guide.js?v=4','./assets/guides/lines.json?v=1','./assets/icons/icon-192.png','./manifest.json'];
+  './assets/app.css?v=46','./assets/app.js?v=56','./assets/write.js?v=6','./assets/write.css?v=1','./assets/guides/letters.json?v=5','./assets/guides/models.json?v=3','./assets/fonts/baloo-four-400.woff2','./assets/fonts/baloo-four-600.woff2','./assets/learn.js?v=2','./assets/match.js?v=1','./assets/match.css?v=1','./assets/words.js?v=1','./assets/words.css?v=2','./assets/word-shapes.json?v=1','./assets/videos.js?v=4','./assets/videos.css?v=1','./assets/learn.css?v=1','./assets/fonts/andika-700.woff2','./assets/say.js?v=11','./assets/guide.js?v=4','./assets/guides/lines.json?v=1','./assets/icons/icon-192.png','./manifest.json'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(SHELL).then(c => Promise.allSettled(FILES.map(f => c.add(f)))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
