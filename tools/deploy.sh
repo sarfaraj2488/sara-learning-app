@@ -23,6 +23,8 @@ rsync -a "${EX[@]}" ./ "$APP/"
 [ -f tools/after_deploy.php ] && php tools/after_deploy.php "$APP" >> "$LOG" 2>&1
 echo "$L" > "$APP/version.txt"; echo "$L" > "$HOME/.sara-live-version"
 sleep 2
-A=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$URL/index.php"); B=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$URL/api.php?action=catalog"); C=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$URL/colour/")
+# a slow moment on the shared server is not a bad release: ask up to 4 times before undoing
+code() { local c n; for n in 1 2 3 4; do c=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$1"); [ "$c" = "$2" ] && break; sleep 8; done; echo "$c"; }
+A=$(code "$URL/index.php" 200); B=$(code "$URL/api.php?action=catalog" 401); C=$(code "$URL/colour/" 200)
 if [ "$A$B$C" = "200401200" ]; then say "live $L ok"
 else rsync -a "$PREV/" "$APP/"; rm -f "$HOME/sara-pages-original/.applied"; echo "rolled back $L ($A $B $C)" > "$APP/version.txt"; say "live $L FAILED ($A $B $C), previous version restored"; fi
