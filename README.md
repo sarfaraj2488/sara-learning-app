@@ -40,6 +40,9 @@ Most clips in `assets/audio` were made with Google Gemini (voice Sulafat). 93 pa
 ## Reading books
 `assets/learn.js` has two books without writing: বাংলা বর্ণ শেখা (51 letters) and Learn ABC (26). `assets/photos` holds one photo per letter, made with ChatGPT for this app; the same photos are on the alphabet and missing-letter pages. For each letter there are three clips: `l-<id>` (letter), `w-<id>` (word) and `<id>` (both).
 
+## First words
+`assets/words.js`: আমার প্রথম শব্দ and My First Words, 30 words each in groups (Bengali by sign, English by vowel). The child hears the word, taps its letters in order and then sees and hears the whole word; after a wrong tap or 7 seconds the right letter is marked. To add a word, put it in the list `G` with a 720x720 photo and a clip of the same name (Bengali: run `tools/letters/word_shapes.py` too). Photos were made with ChatGPT, clips with Google Gemini: `wb-`/`we-` words, `kar-` signs, `ph-` English letter sounds (`ph-x` and `ph-s` are cut from "box" and "six").
+
 ## Videos
 `assets/videos.js`: seven songs and five lessons, in three groups. The films are on the YouTube channel [Learn with Sara](https://www.youtube.com/@LearnWithSaraBangla) and play in YouTube's own player inside the app, so the server holds only a small picture of each. To add one, put its YouTube id in the list `G` and a 640x360 picture in `assets/photos/video-<name>.webp`. Song words were written for this app, music and voice made with Google Gemini, pictures made with ChatGPT; the good manners song film was made with Meta Muse.
 

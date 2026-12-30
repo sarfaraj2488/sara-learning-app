@@ -118,6 +118,11 @@ function renderShelf() {
     card.innerHTML = `<img draggable="false" src="${learn.cover('match-' + k)}" alt=""><h3>${match.titles[k]}</h3><div class="bn">${k === 'bn' ? 'দাগ টেনে ছবির সঙ্গে মেলাও' : 'ABC ছবির সঙ্গে মেলাও'}</div><div class="book-meta"><span>${learn.count[k]} letters অক্ষর</span></div>`;
     card.onclick = () => match.open(k); shelf.appendChild(card);
   });
+  ['bn','az'].forEach(k => { // first words: letters joined into a word
+    const card = document.createElement('button'); card.className = 'book-card'; card.style.setProperty('--c', '#0066cc');
+    card.innerHTML = `<img draggable="false" src="${learn.cover('words-' + k)}" alt=""><h3>${words.titles[k]}</h3><div class="bn">${k === 'bn' ? 'অক্ষর জুড়ে শব্দ বানাও' : 'ইংরেজি শব্দ বানাও'}</div><div class="book-meta"><span>${words.count[k]} words শব্দ</span></div>`;
+    card.onclick = () => words.open(k); shelf.appendChild(card);
+  });
   const vc = document.createElement('button'); vc.className = 'book-card video-card'; vc.style.setProperty('--c', '#0066cc'); // all films, played from YouTube
   vc.innerHTML = `<img draggable="false" src="${learn.cover('videos')}" alt=""><h3>সারার ভিডিও</h3><div class="bn">গান গাও আর শেখো</div><div class="book-meta"><span>${videos.count} videos ভিডিও</span></div>`;
   vc.onclick = () => videos.open(); shelf.appendChild(vc);
