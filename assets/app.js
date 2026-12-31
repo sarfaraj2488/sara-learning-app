@@ -123,6 +123,11 @@ function renderShelf() {
     card.innerHTML = `<img draggable="false" src="${learn.cover('words-' + k)}" alt=""><h3>${words.titles[k]}</h3><div class="bn">${k === 'bn' ? 'অক্ষর জুড়ে শব্দ বানাও' : 'ইংরেজি শব্দ বানাও'}</div><div class="book-meta"><span>${words.count[k]} words শব্দ</span></div>`;
     card.onclick = () => words.open(k); shelf.appendChild(card);
   });
+  ['bn','az'].forEach(k => { // counting 1 to 10
+    const card = document.createElement('button'); card.className = 'book-card'; card.style.setProperty('--c', '#0066cc');
+    card.innerHTML = `<img draggable="false" src="${learn.cover('count-' + k)}" alt=""><h3>${counting.titles[k]}</h3><div class="bn">${k === 'bn' ? 'এক থেকে দশ গোনো' : 'ইংরেজিতে 1 থেকে 10 গোনো'}</div><div class="book-meta"><span>10 numbers সংখ্যা</span></div>`;
+    card.onclick = () => counting.open(k); shelf.appendChild(card);
+  });
   const vc = document.createElement('button'); vc.className = 'book-card video-card'; vc.style.setProperty('--c', '#0066cc'); // all films, played from YouTube
   vc.innerHTML = `<img draggable="false" src="${learn.cover('videos')}" alt=""><h3>সারার ভিডিও</h3><div class="bn">গান গাও আর শেখো</div><div class="book-meta"><span>${videos.count} videos ভিডিও</span></div>`;
   vc.onclick = () => videos.open(); shelf.appendChild(vc);

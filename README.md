@@ -43,6 +43,9 @@ Most clips in `assets/audio` were made with Google Gemini (voice Sulafat). 93 pa
 ## First words
 `assets/words.js`: আমার প্রথম শব্দ and My First Words, 30 words each in groups (Bengali by sign, English by vowel). The child hears the word, taps its letters in order and then sees and hears the whole word; after a wrong tap or 7 seconds the right letter is marked. To add a word, put it in the list `G` with a 720x720 photo and a clip of the same name (Bengali: run `tools/letters/word_shapes.py` too). Photos were made with ChatGPT, clips with Google Gemini: `wb-`/`we-` words, `kar-` signs, `ph-` English letter sounds (`ph-x s f a z` are cut from "box", "Sun", "fox", "Apple" and "zip"; `ph-n` is cut from "নখ"; `ph-b c d g h j l m p t` are shortened Bengali letter clips).
 
+## Count and see
+`assets/count.js`: গুনে দেখো and Count With Me, pages 1 to 10. The child taps the things one by one; each goes into one of ten boxes, its number is spoken and the big number grows, then the whole is said ("পাঁচটা আপেল"). Page n uses `assets/photos/go-n.webp` (360x360, transparent), the number clips `bnum-`/`num-` and the end lines `gb-n`/`ge-n`. Photos were made with ChatGPT, clips with Google Gemini; the big Bengali digits are a small part of Baloo Da 2 (SIL Open Font License).
+
 ## Videos
 `assets/videos.js`: eight songs and five lessons, in three groups. The films are on the YouTube channel [Learn with Sara](https://www.youtube.com/@LearnWithSaraBangla) and play in YouTube's own player inside the app, so the server holds only a small picture of each. To add one, put its YouTube id in the list `G` and a 640x360 picture in `assets/photos/video-<name>.webp`. Song words were written for this app, music and voice made with Google Gemini, pictures made with ChatGPT; the good manners song film was made with Meta Muse.
 
