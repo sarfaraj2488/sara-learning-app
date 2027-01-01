@@ -102,7 +102,7 @@ if (!$user) {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Sara Learn">
-<link rel="stylesheet" href="assets/app.css?v=46"><link rel="stylesheet" href="assets/write.css?v=1"><link rel="stylesheet" href="assets/learn.css?v=1"><link rel="stylesheet" href="assets/match.css?v=1"><link rel="stylesheet" href="assets/words.css?v=2"><link rel="stylesheet" href="assets/count.css?v=1"><link rel="stylesheet" href="assets/videos.css?v=1">
+<link rel="stylesheet" href="assets/app.css?v=46"><link rel="stylesheet" href="assets/write.css?v=1"><link rel="stylesheet" href="assets/learn.css?v=1"><link rel="stylesheet" href="assets/match.css?v=1"><link rel="stylesheet" href="assets/words.css?v=2"><link rel="stylesheet" href="assets/count.css?v=2"><link rel="stylesheet" href="assets/videos.css?v=1">
 </head>
 <body>
 <div id="app" data-csrf="<?= htmlspecialchars($csrf) ?>"
@@ -188,7 +188,7 @@ if (!$user) {
 <script src="assets/learn.js?v=2"></script>
 <script src="assets/match.js?v=1"></script>
 <script src="assets/words.js?v=1"></script>
-<script src="assets/count.js?v=1"></script>
+<script src="assets/count.js?v=2"></script>
 <script src="assets/videos.js?v=4"></script>
 <script src="assets/app.js?v=57"></script>
 <script>

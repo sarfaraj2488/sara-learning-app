@@ -46,6 +46,8 @@ Most clips in `assets/audio` were made with Google Gemini (voice Sulafat). 93 pa
 ## Count and see
 `assets/count.js`: গুনে দেখো and Count With Me, pages 1 to 10. The child taps the things one by one; each goes into one of ten boxes, its number is spoken and the big number grows, then the whole is said ("পাঁচটা আপেল"). Page n uses `assets/photos/go-n.webp` (360x360, transparent), the number clips `bnum-`/`num-` and the end lines `gb-n`/`ge-n`. Photos were made with ChatGPT, clips with Google Gemini; the big Bengali digits are a small part of Baloo Da 2 (SIL Open Font License).
 
+After page 10 (tab "?") comes the game কটা? / How many?: ten scattered groups, each number from 1 to 10 once, small ones first, pick the number out of three. After two wrong picks the app counts aloud. Clips: `gbq-`/`geq-1..10` (questions), `gb-`/`ge-yes` and `-again`.
+
 ## Videos
 `assets/videos.js`: eight songs and five lessons, in three groups. The films are on the YouTube channel [Learn with Sara](https://www.youtube.com/@LearnWithSaraBangla) and play in YouTube's own player inside the app, so the server holds only a small picture of each. To add one, put its YouTube id in the list `G` and a 640x360 picture in `assets/photos/video-<name>.webp`. Song words were written for this app, music and voice made with Google Gemini, pictures made with ChatGPT; the good manners song film was made with Meta Muse.
 
